@@ -125,6 +125,12 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
     </form>
     <div id="buyList"></div>
   </section>
+  <form class="card" id="sync" hidden style="margin-top:20px">
+    <h2 style="margin-bottom:6px;font-size:19px">🔄 Synchronisation entre appareils</h2>
+    <div id="syncOff"><p class="meta" style="margin:0 0 10px">Choisis un code secret (au moins 6 caractères) et tape le même sur ton téléphone, ta tablette ou ton ordi : la liste sera la même partout.</p>
+      <div class="row"><input id="syncCode" placeholder="Code secret (ex. sapin-alban-2026)" autocomplete="off" autocapitalize="off" minlength="6"><button class="btn alt">Activer</button></div></div>
+    <div id="syncOn" hidden><div class="row"><span class="meta" style="flex:1">Synchronisé avec le code <b id="syncShow"></b></span><button type="button" class="ghost" id="syncNow" style="width:auto;padding:0 12px">Actualiser</button><button type="button" class="ghost" id="syncOut" style="width:auto;padding:0 12px">Changer</button></div></div>
+  </form>
   <p class="save" id="saveState"></p>
 </div></main>
 <div class="toast" id="toast" hidden><span id="toastMsg"></span><button id="undo">Annuler</button></div>
@@ -157,6 +163,7 @@ function commit(){
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   render();
   clearTimeout(saveT);
+  if(!dbDoc&&code){dirty=true;$('saveState').textContent='Synchronisation…';saveT=setTimeout(push,700)}
   if(dbDoc){$('saveState').textContent='Enregistrement…';saveT=setTimeout(async()=>{try{await dbDoc.set({people:S.people,at:Date.now()});$('saveState').textContent='Enregistré dans ton compte ✓'}catch(e){$('saveState').textContent='Enregistré sur cet appareil seulement'}},600)}
 }
 function snapshot(msg){last=JSON.stringify(S);$('toastMsg').textContent=msg;$('toast').hidden=false;clearTimeout(snapshot.t);snapshot.t=setTimeout(()=>$('toast').hidden=true,5000)}
@@ -237,7 +244,28 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='rename'){const v=card.querySelector('input[name=rn]').value.trim();if(v){p.name=v;commit()}}
 });
 
+const SB='https://kslydahjhgufnwzubcqo.supabase.co/rest/v1/rpc/',SK='sb_publishable_i-NC1a_08yIs_YYay-xWHw_tdPVcY4p',CK='noel-cadeaux-code';
+const onClaude=!!(window.claude&&window.claude.use);
+let code='';let dirty=false;let lastAt='';
+try{code=localStorage.getItem(CK)||''}catch(e){}
+async function rpc(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SK,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(await r.text());return r.json()}
+async function push(){if(!code)return;try{lastAt=await rpc('cadeaux_save',{p_code:code,p_data:{people:S.people}});dirty=false;$('saveState').textContent='Synchronisé ✓ '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}catch(e){$('saveState').textContent='Hors ligne : enregistré sur cet appareil, nouvel essai bientôt';setTimeout(push,15000)}}
+async function pull(first){if(!code||dirty)return;try{const r=await rpc('cadeaux_get',{p_code:code});
+  if(r&&r.data&&Array.isArray(r.data.people)){if(r.updated_at!==lastAt){lastAt=r.updated_at;S={people:r.data.people};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}$('saveState').textContent='Synchronisé ✓'}
+  else if(first){await push()}}catch(e){$('saveState').textContent='Hors ligne : enregistré sur cet appareil'}}
+function syncUI(){$('sync').hidden=onClaude;$('syncOff').hidden=!!code;$('syncOn').hidden=!code;$('syncShow').textContent=code}
+$('sync').onsubmit=async e=>{e.preventDefault();const c=$('syncCode').value.trim();if(c.length<6){$('syncCode').focus();$('saveState').textContent='Le code doit faire au moins 6 caractères';return}
+  code=c;try{localStorage.setItem(CK,c)}catch(e){}syncUI();lastAt='';
+  try{const r=await rpc('cadeaux_get',{p_code:code});
+    if(r&&r.data&&Array.isArray(r.data.people)&&r.data.people.length){lastAt=r.updated_at;S={people:r.data.people};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();$('saveState').textContent='Liste récupérée ✓'}
+    else await push()}catch(e){$('saveState').textContent='Impossible de joindre le serveur, réessaie'}};
+$('syncOut').onclick=()=>{code='';try{localStorage.removeItem(CK)}catch(e){}syncUI();$('syncCode').value='';$('syncCode').focus()};
+$('syncNow').onclick=()=>pull();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
+setInterval(()=>{if(document.visibilityState==='visible')pull()},20000);
+syncUI();
 render();
+if(!onClaude){if(code)pull(true);else $('saveState').textContent='Active la synchronisation ci-dessus pour retrouver ta liste partout'}
 
 (async()=>{
   try{
