@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cadeaux de Noël</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: chaleureux, festif mais net — un carnet de courses de Noël
+   IDEA: une étiquette cadeau / un ruban qui se remplit à mesure des achats
+   PICTURE: grand anneau de progression (reste à faire) + chiffres clés
+   COLOUR and TYPE: vert sapin dominant, rouge ruban, or en accent; Fraunces + Figtree
+   LAYOUT: bandeau résumé en haut, deux onglets (Idées / Achats), une colonne calme */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f2,#0f1a14);--card:light-dark(#fff,#16251d);--ink:light-dark(#1b2a21,#eef3ee);--mute:light-dark(#5d6b62,#9fb0a5);--line:light-dark(#e6e0d4,#24382c);--pine:#14503a;--pine2:light-dark(#e3efe8,#1d3a2c);--red:#c8323a;--gold:#e7b53c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:Fraunces,Georgia,serif}
+button,input,select{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--pine);color:#f6f1e4;padding:clamp(22px,4vw,48px) max(5vw,16px) 28px;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;inset:auto 0 0 0;height:10px;background:repeating-linear-gradient(90deg,var(--red) 0 22px,#f6f1e4 22px 30px)}
+.wrap{max-width:980px;margin:0 auto}
+.top h1{margin:0 0 4px;font-size:clamp(30px,6vw,46px);line-height:1.05;text-wrap:balance}
+.top .sub{margin:0 0 18px;color:#cfe0d4}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,4vw,40px);align-items:center}
+.ring{width:clamp(140px,34vw,190px);aspect-ratio:1;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:14}
+.ring .bgc{stroke:rgba(255,255,255,.14)}
+.ring .fg{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+.ring .lab{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .lab b{font:800 clamp(32px,7vw,44px)/1 Fraunces,serif}
+.ring .lab span{font-size:13px;color:#cfe0d4}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{background:rgba(255,255,255,.08);border-radius:14px;padding:12px 14px}
+.kpi span{display:block;font-size:13px;color:#cfe0d4}
+.kpi b{font:700 clamp(20px,4.5vw,28px)/1.15 Fraunces,serif;white-space:nowrap}
+.kpi.hl b{color:var(--gold)}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.ring{margin:0 auto}}
+</style>
+<header class="top"><div class="wrap">
+  <h1>Mes cadeaux de Noël</h1>
+  <p class="sub" id="sub">Ajoute les personnes et tes idées, puis coche ce que tu achètes.</p>
+  <div class="hero">
+    <div class="ring" aria-live="polite">
+      <svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52"/><circle class="fg" id="arc" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+      <div class="lab"><b id="pct">0 %</b><span>reste à faire</span></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span>Total estimé</span><b id="kEst">0 €</b></div>
+      <div class="kpi"><span>Déjà dépensé</span><b id="kSpent">0 €</b></div>
+      <div class="kpi hl"><span>Reste à acheter (estimé)</span><b id="kLeft">0 €</b></div>
+      <div class="kpi"><span>Total prévu final</span><b id="kFinal">0 €</b></div>
+    </div>
+  </div>
+</div></header>
+
+<style>
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:6px;padding:10px max(5vw,16px) 0}
+.tab{flex:1;max-width:220px;min-height:46px;border:0;border-radius:12px 12px 0 0;background:transparent;color:var(--mute);font-weight:700;cursor:pointer;border-bottom:3px solid transparent}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red);background:var(--pine2)}
+main{padding:20px max(5vw,16px) 60px}
+.panel[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{margin:0;font-size:22px;line-height:1.15}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>input,.row>select{flex:1 1 160px}
+input,select{min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+input.price{flex:0 1 120px;text-align:right}
+.btn{min-height:46px;padding:0 18px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn.alt{background:var(--pine);}
+.ghost{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--mute);cursor:pointer;border-radius:8px;font-size:18px}
+.ghost:hover{background:var(--pine2);color:var(--ink)}
+.empty{color:var(--mute);text-align:center;padding:26px 10px}
+.phead{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.meta{font-size:14px;color:var(--mute)}
+.bar{height:8px;border-radius:8px;background:var(--pine2);overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:var(--pine);transition:width .5s}
+.done .bar i{background:var(--gold)}
+ul.items{list-style:none;margin:10px 0;padding:0}
+ul.items li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line)}
+ul.items .t{flex:1;overflow-wrap:anywhere}
+ul.items .p{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+li.got .t{text-decoration:line-through;color:var(--mute)}
+.tag{font-size:12px;padding:2px 8px;border-radius:20px;background:var(--gold);color:#3a2a00;white-space:nowrap}
+.tag.extra{background:var(--pine2);color:var(--ink)}
+details summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:9}
+.toast[hidden]{display:none}
+.toast button{background:none;border:0;color:var(--gold);font-weight:700;min-height:36px;cursor:pointer}
+.save{font-size:13px;color:var(--mute);text-align:center;margin-top:20px}
+</style>
+<nav class="tabs"><div class="wrap" role="tablist">
+  <button class="tab" role="tab" id="tIdeas" aria-selected="true">🎁 Idées &amp; prix</button>
+  <button class="tab" role="tab" id="tBuy" aria-selected="false">🛍️ J'ai acheté</button>
+</div></nav>
+
+<main><div class="wrap">
+  <section class="panel" id="pIdeas">
+    <form class="card" id="fPerson">
+      <h2 style="margin-bottom:10px">Ajouter un cadeau prévu</h2>
+      <div class="row" style="margin-bottom:8px"><input id="iName" list="names" placeholder="Pour qui ? (ex. Maman, Léo…)" required autocomplete="off"><datalist id="names"></datalist></div>
+      <div class="row" style="margin-bottom:10px"><input id="iIdea" placeholder="Idée (facultatif)" autocomplete="off"><input id="iPrice" class="price" inputmode="decimal" placeholder="≈ Prix €"></div>
+      <button class="btn" style="width:100%">✓ Valider</button>
+      <p class="meta" style="margin:8px 0 0">La personne est ajoutée si elle n’existe pas encore, et le prix s’ajoute au total.</p>
+    </form>
+    <div id="ideasList"></div>
+  </section>
+
+  <section class="panel" id="pBuy" hidden>
+    <form class="card" id="fBuy">
+      <h2 style="margin-bottom:10px">J'ai trouvé un cadeau</h2>
+      <div class="row" style="margin-bottom:8px"><select id="bPerson" aria-label="Pour qui"></select></div>
+      <div class="row" style="margin-bottom:8px"><select id="bIdea" aria-label="Quelle idée"></select></div>
+      <div class="row"><input id="bText" placeholder="Cadeau (facultatif)" autocomplete="off"><input id="bPrice" class="price" inputmode="decimal" placeholder="Prix €" required></div>
+      <button class="btn" style="width:100%;margin-top:10px">✓ Valider l’achat</button>
+    </form>
+    <div id="buyList"></div>
+  </section>
+  <p class="save" id="saveState"></p>
+</div></main>
+<div class="toast" id="toast" hidden><span id="toastMsg"></span><button id="undo">Annuler</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>(Math.round(n*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:0,maximumFractionDigits:2})+' €';
+const num=v=>{const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(n)&&n>=0?n:NaN};
+const uid=()=>Math.random().toString(36).slice(2,10);
+let S={people:[]};let last=null;let dbDoc=null;let tab='ideas';
+const KEY='noel-cadeaux-v1';
+try{const raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)}catch(e){}
+if(!Array.isArray(S.people))S={people:[]};
+
+function stats(p){
+  const est=p.ideas.reduce((a,i)=>a+(+i.price||0),0);
+  const left=p.ideas.filter(i=>!i.bought).reduce((a,i)=>a+(+i.price||0),0);
+  const spent=p.bought.reduce((a,b)=>a+(+b.price||0),0);
+  return{est,left,spent,pct:est>0?left/est:(p.ideas.length?0:0),n:p.ideas.length,nLeft:p.ideas.filter(i=>!i.bought).length};
+}
+function totals(){
+  let est=0,left=0,spent=0;
+  for(const p of S.people){const s=stats(p);est+=s.est;left+=s.left;spent+=s.spent}
+  return{est,left,spent,pct:est>0?left/est:0};
+}
+let saveT=null;
+function commit(){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  render();
+  clearTimeout(saveT);
+  if(dbDoc){$('saveState').textContent='Enregistrement…';saveT=setTimeout(async()=>{try{await dbDoc.set({people:S.people,at:Date.now()});$('saveState').textContent='Enregistré dans ton compte ✓'}catch(e){$('saveState').textContent='Enregistré sur cet appareil seulement'}},600)}
+}
+function snapshot(msg){last=JSON.stringify(S);$('toastMsg').textContent=msg;$('toast').hidden=false;clearTimeout(snapshot.t);snapshot.t=setTimeout(()=>$('toast').hidden=true,5000)}
+$('undo').onclick=()=>{if(last){S=JSON.parse(last);last=null;$('toast').hidden=true;commit()}};
+
+function renderTop(){
+  const t=totals();const pct=Math.round(t.pct*100);
+  $('pct').textContent=(t.est?pct:0)+' %';
+  $('arc').setAttribute('stroke-dashoffset',(326.7*(t.est?t.pct:0)).toFixed(1));
+  $('kEst').textContent=eur(t.est);$('kSpent').textContent=eur(t.spent);
+  $('kLeft').textContent=eur(t.left);$('kFinal').textContent=eur(t.spent+t.left);
+  const n=S.people.length;
+  $('sub').textContent=n?`${n} personne${n>1?'s':''} sur ta liste · ${t.est?100-pct:0} % déjà fait`:'Ajoute les personnes et tes idées, puis note ce que tu achètes.';
+}
+function personHead(p,s){
+  const done=s.n>0&&s.nLeft===0;
+  return `<div class="phead"><h2>${esc(p.name)}${done?' <span class="tag">Terminé ✓</span>':''}</h2>
+  <span class="meta">${s.n?Math.round(s.pct*100)+' % reste à faire':'Pas encore d’idée'}</span></div>
+  <div class="bar" role="progressbar" aria-valuenow="${Math.round((1-s.pct)*100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${s.n?Math.round((1-s.pct)*100):0}%"></i></div>
+  <div class="meta">Estimé ${eur(s.est)} · Dépensé ${eur(s.spent)} · Reste ${eur(s.left)}</div>`;
+}
+function renderIdeas(){
+  if(!S.people.length){$('ideasList').innerHTML='<div class="card empty">Ta liste est vide. Commence par ajouter une personne ci-dessus.</div>';return}
+  $('ideasList').innerHTML=S.people.map(p=>{const s=stats(p);return `<article class="card ${s.n&&!s.nLeft?'done':''}" data-p="${p.id}">
+    ${personHead(p,s)}
+    <ul class="items">${p.ideas.map(i=>`<li class="${i.bought?'got':''}"><span class="t">${i.text?esc(i.text):'<em>Idée à trouver</em>'}</span>${i.bought?'<span class="tag">Acheté</span>':''}<span class="p">${eur(+i.price||0)}</span><button class="ghost" data-act="delIdea" data-i="${i.id}" aria-label="Supprimer l'idée">✕</button></li>`).join('')}</ul>
+    <form class="row" data-act="addIdea"><input name="t" placeholder="Idée (facultatif)" autocomplete="off"><input name="p" class="price" inputmode="decimal" placeholder="≈ Prix €" required><button class="btn alt">Valider</button></form>
+    <details><summary>Options</summary><div class="row" style="margin-top:8px"><input name="rn" value="${esc(p.name)}" aria-label="Renommer"><button class="ghost" data-act="rename" style="width:auto;padding:0 12px">Renommer</button><button class="ghost" data-act="delPerson" style="width:auto;padding:0 12px;color:var(--red)">Supprimer la personne</button></div></details>
+  </article>`}).join('');
+}
+function renderBuy(){
+  const sel=$('bPerson');const cur=sel.value;
+  sel.innerHTML=S.people.length?S.people.map(p=>`<option value="${p.id}">Pour : ${esc(p.name)}</option>`).join(''):'<option value="">Ajoute d’abord une personne</option>';
+  if(S.people.some(p=>p.id===cur))sel.value=cur;
+  fillIdeas();
+  const any=S.people.some(p=>p.bought.length);
+  $('buyList').innerHTML=!any?'<div class="card empty">Aucun achat pour l’instant. Quand tu trouves un cadeau en boutique, note-le ici avec son prix.</div>':
+  S.people.filter(p=>p.bought.length).map(p=>{const s=stats(p);return `<article class="card ${s.n&&!s.nLeft?'done':''}" data-p="${p.id}">${personHead(p,s)}
+    <ul class="items">${p.bought.map(b=>{const idea=p.ideas.find(i=>i.id===b.idea);return `<li><span class="t">${b.text?esc(b.text):'<em>Cadeau</em>'}</span>${idea?`<span class="tag">prévu ${eur(+idea.price||0)}</span>`:'<span class="tag extra">en plus</span>'}<span class="p"><b>${eur(+b.price||0)}</b></span><button class="ghost" data-act="delBuy" data-i="${b.id}" aria-label="Retirer l'achat">✕</button></li>`}).join('')}</ul></article>`}).join('');
+}
+function fillIdeas(){
+  const p=S.people.find(x=>x.id===$('bPerson').value);const s=$('bIdea');const cur=s.value;
+  const open=p?p.ideas.filter(i=>!i.bought):[];
+  s.innerHTML=open.map(i=>`<option value="${i.id}">Idée : ${esc(i.text||'à trouver')} (≈ ${eur(+i.price||0)})</option>`).join('')+'<option value="">Autre cadeau (hors liste)</option>';
+  if(cur&&[...s.options].some(o=>o.value===cur))s.value=cur;else s.selectedIndex=0;
+  prefill();
+}
+function prefill(){
+  const p=S.people.find(x=>x.id===$('bPerson').value);const i=p&&p.ideas.find(x=>x.id===$('bIdea').value);
+  if(i){$('bText').value=i.text;$('bPrice').placeholder='≈ '+(+i.price||0)+' €'}else{$('bPrice').placeholder='Prix €'}
+}
+function render(){$('names').innerHTML=S.people.map(p=>`<option value="${esc(p.name)}">`).join('');renderTop();renderIdeas();renderBuy()}
+
+function setTab(t){tab=t;$('tIdeas').setAttribute('aria-selected',t==='ideas');$('tBuy').setAttribute('aria-selected',t==='buy');$('pIdeas').hidden=t!=='ideas';$('pBuy').hidden=t!=='buy'}
+$('tIdeas').onclick=()=>setTab('ideas');$('tBuy').onclick=()=>setTab('buy');
+$('bPerson').onchange=()=>{$('bText').value='';fillIdeas()};
+$('bIdea').onchange=()=>{$('bText').value='';prefill()};
+
+$('fPerson').onsubmit=e=>{e.preventDefault();const n=$('iName').value.trim();if(!n)return;
+  const rawP=$('iPrice').value.trim();const pr=rawP?num(rawP):NaN;const idea=$('iIdea').value.trim();
+  if(rawP&&isNaN(pr)){$('iPrice').focus();return}
+  let p=S.people.find(x=>x.name.toLowerCase()===n.toLowerCase());
+  const isNew=!p;if(!p){p={id:uid(),name:n,ideas:[],bought:[]};S.people.push(p)}
+  if(!isNaN(pr)||idea)p.ideas.push({id:uid(),text:idea,price:isNaN(pr)?0:pr,bought:false});
+  $('iIdea').value='';$('iPrice').value='';commit();
+  snapshot(!isNaN(pr)?`${eur(pr)} ajouté pour ${p.name}`:(isNew?`${p.name} ajouté·e`:`Idée ajoutée pour ${p.name}`));
+  $('iIdea').focus()};
+$('fBuy').onsubmit=e=>{e.preventDefault();const p=S.people.find(x=>x.id===$('bPerson').value);if(!p)return;const pr=num($('bPrice').value);const t=$('bText').value.trim();if(isNaN(pr)){$('bPrice').focus();return}
+  const ideaId=$('bIdea').value;const idea=p.ideas.find(i=>i.id===ideaId);if(idea)idea.bought=true;
+  p.bought.push({id:uid(),text:t||(idea?idea.text:''),price:pr,idea:idea?idea.id:null});$('bText').value='';$('bPrice').value='';commit();snapshot(`Ajouté pour ${p.name}`)};
+
+$('ideasList').addEventListener('submit',e=>{const f=e.target;if(f.dataset.act!=='addIdea')return;e.preventDefault();const p=S.people.find(x=>x.id===f.closest('[data-p]').dataset.p);const pr=num(f.p.value);if(isNaN(pr)){f.p.focus();return}
+  p.ideas.push({id:uid(),text:f.t.value.trim(),price:pr,bought:false});commit();snapshot(`${eur(pr)} ajouté pour ${p.name}`);const nf=document.querySelector(`[data-p="${p.id}"] input[name=t]`);nf&&nf.focus()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='FORM')return;const card=b.closest('[data-p]');if(!card)return;const p=S.people.find(x=>x.id===card.dataset.p);if(!p)return;const a=b.dataset.act;
+  if(a==='delIdea'){snapshot('Idée supprimée');p.ideas=p.ideas.filter(i=>i.id!==b.dataset.i);p.bought.forEach(x=>{if(x.idea===b.dataset.i)x.idea=null});commit()}
+  else if(a==='delBuy'){snapshot('Achat retiré');const x=p.bought.find(y=>y.id===b.dataset.i);if(x&&x.idea){const i=p.ideas.find(y=>y.id===x.idea);if(i)i.bought=false}p.bought=p.bought.filter(y=>y.id!==b.dataset.i);commit()}
+  else if(a==='delPerson'){snapshot(`${p.name} supprimé·e`);S.people=S.people.filter(x=>x!==p);commit()}
+  else if(a==='rename'){const v=card.querySelector('input[name=rn]').value.trim();if(v){p.name=v;commit()}}
+});
+
+render();
+
+(async()=>{
+  try{
+    if(!window.claude||!claude.use)return;
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!db||!user){$('saveState').textContent='Enregistré sur cet appareil';return}
+    const id=await user.id();if(!id)return;
+    dbDoc=db.doc('data/users/'+id+'/noel');
+    const snap=await dbDoc.get();
+    const d=snap&&(typeof snap.data==='function'?snap.data():snap);
+    if(d&&Array.isArray(d.people)&&d.people.length){S={people:d.people};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();$('saveState').textContent='Liste chargée depuis ton compte ✓'}
+    else if(S.people.length){commit()}
+    else $('saveState').textContent='Ta liste sera enregistrée dans ton compte';
+  }catch(e){$('saveState').textContent='Enregistré sur cet appareil'}
+})();
+}
+</script>
+</body>
+</html>
