@@ -96,11 +96,20 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:9}
 .toast[hidden]{display:none}
 .toast button{background:none;border:0;color:var(--gold);font-weight:700;min-height:36px;cursor:pointer}
+.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.sum th{font-size:13px;color:var(--mute);font-weight:500;text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}
+.sum td{text-align:right;padding:10px;border-bottom:1px dashed var(--line);white-space:nowrap}
+.sum th:first-child,.sum td:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere;padding-left:16px}
+.sum th:last-child,.sum td:last-child{padding-right:16px}
+.sum tfoot td{font-weight:700;border:0;border-top:2px solid var(--ink);background:var(--pine2)}
+.sum .ok{color:var(--pine);font-weight:700}
+@media(max-width:600px){.sum td,.sum th{padding:8px 5px;font-size:14px}.tab{font-size:14px}}
 .save{font-size:13px;color:var(--mute);text-align:center;margin-top:20px}
 </style>
 <nav class="tabs"><div class="wrap" role="tablist">
   <button class="tab" role="tab" id="tIdeas" aria-selected="true">🎁 Idées &amp; prix</button>
   <button class="tab" role="tab" id="tBuy" aria-selected="false">🛍️ J'ai acheté</button>
+  <button class="tab" role="tab" id="tSum" aria-selected="false">📋 Résumé</button>
 </div></nav>
 
 <main><div class="wrap">
@@ -124,6 +133,11 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
       <button class="btn" style="width:100%;margin-top:10px">✓ Valider l’achat</button>
     </form>
     <div id="buyList"></div>
+  </section>
+  <section class="panel" id="pSum" hidden>
+    <div class="card" style="padding:6px 0 0;overflow:hidden"><div class="scroll"><table class="sum">
+      <thead><tr><th>Personne</th><th>Estimé</th><th>Dépensé</th><th>Reste</th><th>Fait</th></tr></thead>
+      <tbody id="sumBody"></tbody><tfoot id="sumFoot"></tfoot></table></div></div>
   </section>
   <form class="card" id="sync" hidden style="margin-top:20px">
     <h2 style="margin-bottom:6px;font-size:19px">🔄 Synchronisation entre appareils</h2>
@@ -215,10 +229,16 @@ function prefill(){
   const p=S.people.find(x=>x.id===$('bPerson').value);const i=p&&p.ideas.find(x=>x.id===$('bIdea').value);
   if(i){$('bText').value=i.text;$('bPrice').placeholder='≈ '+(+i.price||0)+' €'}else{$('bPrice').placeholder='Prix €'}
 }
-function render(){$('names').innerHTML=S.people.map(p=>`<option value="${esc(p.name)}">`).join('');renderTop();renderIdeas();renderBuy()}
+function renderSum(){
+  const pc=s=>s.n?Math.round((1-s.pct)*100)+' %':'–';
+  $('sumBody').innerHTML=S.people.length?S.people.map(p=>{const s=stats(p);const done=s.n&&!s.nLeft;return `<tr><td>${esc(p.name)}</td><td>${eur(s.est)}</td><td>${eur(s.spent)}</td><td>${eur(s.left)}</td><td class="${done?'ok':''}">${done?'✓':pc(s)}</td></tr>`}).join(''):'<tr><td colspan="5" class="empty" style="text-align:center">Aucune personne pour l’instant</td></tr>';
+  const t=totals();
+  $('sumFoot').innerHTML=S.people.length?`<tr><td>Total</td><td>${eur(t.est)}</td><td>${eur(t.spent)}</td><td>${eur(t.left)}</td><td>${t.est?Math.round((1-t.pct)*100)+' %':'–'}</td></tr>`:'';
+}
+function render(){renderSum();$('names').innerHTML=S.people.map(p=>`<option value="${esc(p.name)}">`).join('');renderTop();renderIdeas();renderBuy()}
 
-function setTab(t){tab=t;$('tIdeas').setAttribute('aria-selected',t==='ideas');$('tBuy').setAttribute('aria-selected',t==='buy');$('pIdeas').hidden=t!=='ideas';$('pBuy').hidden=t!=='buy'}
-$('tIdeas').onclick=()=>setTab('ideas');$('tBuy').onclick=()=>setTab('buy');
+function setTab(t){tab=t;for(const [k,b,pn] of [['ideas','tIdeas','pIdeas'],['buy','tBuy','pBuy'],['sum','tSum','pSum']]){$(b).setAttribute('aria-selected',t===k);$(pn).hidden=t!==k}}
+$('tIdeas').onclick=()=>setTab('ideas');$('tBuy').onclick=()=>setTab('buy');$('tSum').onclick=()=>setTab('sum');
 $('bPerson').onchange=()=>{$('bText').value='';fillIdeas()};
 $('bIdea').onchange=()=>{$('bText').value='';prefill()};
 
