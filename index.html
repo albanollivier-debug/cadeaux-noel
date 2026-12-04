@@ -165,7 +165,7 @@ $('undo').onclick=()=>{if(last){S=JSON.parse(last);last=null;$('toast').hidden=t
 function renderTop(){
   const t=totals();const pct=Math.round(t.pct*100);
   $('pct').textContent=(t.est?pct:0)+' %';
-  $('arc').setAttribute('stroke-dashoffset',(326.7*(t.est?t.pct:0)).toFixed(1));
+  $('arc').setAttribute('stroke-dashoffset',(326.7*(1-(t.est?t.pct:0))).toFixed(1));
   $('kEst').textContent=eur(t.est);$('kSpent').textContent=eur(t.spent);
   $('kLeft').textContent=eur(t.left);$('kFinal').textContent=eur(t.spent+t.left);
   const n=S.people.length;
