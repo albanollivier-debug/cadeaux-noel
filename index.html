@@ -138,6 +138,7 @@ ul.items li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1
 ul.items li:first-child{border-top:0}
 ul.items .t{flex:1;overflow-wrap:anywhere}ul.items .t small{display:block;color:var(--mute);font-size:13px}
 li.got .t>span{text-decoration:line-through;color:var(--mute)}
+.ed{cursor:pointer;border-radius:8px}.ed:hover>span:first-child{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
 .who{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}.dot{width:10px;height:10px;border-radius:50%;flex:none}
 .grp{font:700 13px Figtree,sans-serif;color:var(--mute);margin:14px 0 2px;text-transform:none}
 .wrapb{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap;flex:none}.wrapb .bx{width:20px;height:20px;border-radius:6px;border:2px solid var(--mute);display:grid;place-items:center;font-size:13px;color:#fff}.wrapb[aria-pressed=true] .bx{background:var(--red);border-color:var(--red)}
@@ -262,7 +263,7 @@ function pCard(p){const s=stats(p),tot=s.spent+s.left||1;const lim=p.budget?` ·
   return `<button class="card pc" data-open="${p.id}"><div class="top"><div class="av" style="background:${col(p)}">${esc(ini(p.name))}</div><div style="flex:1"><h3>${esc(p.name)}</h3><div class="meta">${esc(p.group)}${lim}</div></div>${status(p,s)}</div>
   <div class="pbar"><b style="width:${s.spent/tot*100}%"></b><u style="width:${s.left/tot*100}%"></u></div>
   <div class="row2"><span>${s.nGot} acheté${s.nGot>1?'s':''} · ${s.nLeft} à trouver</span><span class="num">${eur(s.spent)} / ${eur(s.spent+s.left)}</span></div></button>`}
-function itemIdea(p,i,showWho){return `<li><span class="t"><span>${i.text?esc(i.text):'<em>Idée à trouver</em>'}</span>${showWho?`<small><span class="who"><span class="dot" style="background:${col(p)}"></span>${esc(p.name)}</span>${i.where?' · '+esc(i.where):''}</small>`:i.where?`<small>📍 ${esc(i.where)}</small>`:''}</span><span class="p">≈ ${eur(i.price)}</span><button class="mini r" data-buy="${p.id}|${i.id}">Acheté</button></li>`}
+function itemIdea(p,i,showWho){return `<li><span class="t ed" data-ei="${p.id}|${i.id}" role="button" tabindex="0"><span>${i.text?esc(i.text):'<em>Idée à trouver</em>'}</span>${showWho?`<small><span class="who"><span class="dot" style="background:${col(p)}"></span>${esc(p.name)}</span>${i.where?' · '+esc(i.where):''}</small>`:i.where?`<small>📍 ${esc(i.where)}</small>`:''}</span><span class="p">≈ ${eur(i.price)}</span><button class="mini r" data-buy="${p.id}|${i.id}">Acheté</button></li>`}
 
 function renderHome(){
   const t=totals(),ppl=S.people.map(p=>({p,s:stats(p)}));
@@ -297,7 +298,7 @@ function renderShop(){
   $('sList').innerHTML=html;
   const got=S.people.flatMap(p=>p.bought.filter(m(p)).map(b=>({p,b}))).sort((a,b)=>(!!a.b.wrapped-!!b.b.wrapped));
   const nw=got.filter(x=>!x.b.wrapped).length;$('wCount').textContent=got.length?`${nw} à emballer`:'';
-  $('wList').innerHTML=got.length?'<ul class="items">'+got.map(({p,b})=>`<li class="${b.wrapped?'got':''}"><button class="wrapb" data-wrap="${p.id}|${b.id}" aria-pressed="${!!b.wrapped}"><span class="bx">${b.wrapped?'✓':''}</span>Emballé</button><span class="t"><span>${b.text?esc(b.text):'<em>Cadeau</em>'}</span><small><span class="who"><span class="dot" style="background:${col(p)}"></span>${esc(p.name)}</span>${b.where?' · '+esc(b.where):''}</small></span><span class="p">${eur(b.price)}</span></li>`).join('')+'</ul>':'<p class="empty">Aucun achat pour l’instant</p>';
+  $('wList').innerHTML=got.length?'<ul class="items">'+got.map(({p,b})=>`<li class="${b.wrapped?'got':''}"><button class="wrapb" data-wrap="${p.id}|${b.id}" aria-pressed="${!!b.wrapped}"><span class="bx">${b.wrapped?'✓':''}</span>Emballé</button><span class="t ed" data-eb="${p.id}|${b.id}" role="button" tabindex="0"><span>${b.text?esc(b.text):'<em>Cadeau</em>'}</span><small><span class="who"><span class="dot" style="background:${col(p)}"></span>${esc(p.name)}</span>${b.where?' · '+esc(b.where):''}</small></span><span class="p">${eur(b.price)}</span></li>`).join('')+'</ul>':'<p class="empty">Aucun achat pour l’instant</p>';
 }
 function renderRecap(){
   const t=totals(),ppl=S.people.map(p=>({p,s:stats(p)}));const done=ppl.filter(x=>x.s.done).length;
@@ -311,7 +312,7 @@ function renderRecap(){
   const all=S.people.flatMap(p=>p.ideas.map(i=>({p,i})));
   $('rFil').innerHTML=[['open','À acheter',all.filter(x=>!x.i.bought).length],['done','Achetées',all.filter(x=>x.i.bought).length],['all','Toutes',all.length]].map(([k,l,n])=>`<button class="chip" data-rfil="${k}" aria-pressed="${rFil===k}">${l} (${n})</button>`).join('');
   const sh=all.filter(x=>rFil==='all'||(rFil==='open'?!x.i.bought:x.i.bought)).sort((a,b)=>(+b.i.price||0)-(+a.i.price||0));
-  $('rIdeas').innerHTML=sh.length?sh.map(({p,i})=>{const g=p.bought.find(b=>b.idea===i.id);return `<li class="${i.bought?'got':''}"><span class="t"><span>${i.text?esc(i.text):'<em>Idée à trouver</em>'}</span><small><span class="who"><span class="dot" style="background:${col(p)}"></span>${esc(p.name)}</span></small></span><span class="p">${g?eur(g.price):'≈ '+eur(i.price)}</span></li>`}).join(''):'<li><span class="t meta">Aucune idée ici</span></li>';
+  $('rIdeas').innerHTML=sh.length?sh.map(({p,i})=>{const g=p.bought.find(b=>b.idea===i.id);return `<li class="${i.bought?'got':''}"><span class="t ed" data-ei="${p.id}|${i.id}" role="button" tabindex="0"><span>${i.text?esc(i.text):'<em>Idée à trouver</em>'}</span><small><span class="who"><span class="dot" style="background:${col(p)}"></span>${esc(p.name)}</span></small></span><span class="p">${g?eur(g.price):'≈ '+eur(i.price)}</span></li>`}).join(''):'<li><span class="t meta">Aucune idée ici</span></li>';
 }
 function render(){renderTop();renderHome();renderPeople();renderShop();renderRecap();if(sheet&&sheet.re)sheet.re()}
 
@@ -324,7 +325,7 @@ $('pSearch').oninput=renderPeople;$('sSearch').oninput=renderShop;
 function openSh(html,re,focus){sheet={re};$('shp').innerHTML='<div class="grab"></div>'+html;$('sh').hidden=false;document.body.style.overflow='hidden';const f=focus&&$('shp').querySelector(focus);f&&setTimeout(()=>f.focus(),60)}
 function closeSh(){sheet=null;$('sh').hidden=true;$('shp').innerHTML='';document.body.style.overflow=''}
 $('sh').onclick=e=>{if(e.target===$('sh')||e.target.closest('[data-close]'))closeSh()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet)closeSh()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet)closeSh();if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.ed')){e.preventDefault();e.target.click()}});
 const head=(t,extra='')=>`<div class="shh">${extra}<h2>${t}</h2><button class="x" data-close aria-label="Fermer">✕</button></div>`;
 const findOrAdd=n=>{let p=S.people.find(x=>x.name.toLowerCase()===n.toLowerCase());if(!p){p={id:uid(),name:n,group:'Famille',budget:0,color:S.people.length%COLORS.length,ideas:[],bought:[]};S.people.push(p)}return p};
 
@@ -349,11 +350,11 @@ function personSheet(id){
       <div class="pbar" style="margin:10px 0 6px"><b style="width:${s.spent/tot*100}%"></b><u style="width:${s.left/tot*100}%"></u></div>
       <div class="meta">Estimé ${eur(s.est)} · Dépensé <b style="color:var(--ink)">${eur(s.spent)}</b> · Reste ${eur(s.left)}</div>${bud}</div>
     <h3 class="sect" style="margin-top:6px">💡 Idées</h3>
-    <ul class="items">${p.ideas.length?p.ideas.map(i=>`<li class="${i.bought?'got':''}"><span class="t"><span>${i.text?esc(i.text):'<em>Idée à trouver</em>'}</span>${i.where?`<small>📍 ${esc(i.where)}</small>`:''}</span><span class="p">≈ ${eur(i.price)}</span>${i.bought?(()=>{const b=p.bought.find(x=>x.idea===i.id);return b?`<button class="wrapb" data-wrap="${p.id}|${b.id}" aria-pressed="${!!b.wrapped}"><span class="bx">${b.wrapped?'✓':''}</span>Emballé</button>`:'<span class="st ok">Acheté</span>'})():`<button class="mini r" data-buy="${p.id}|${i.id}">Acheté</button>`}<button class="x" data-delidea="${i.id}" aria-label="Supprimer l'idée">✕</button></li>`).join(''):'<li><span class="t meta">Pas encore d’idée</span></li>'}</ul>
+    <ul class="items">${p.ideas.length?p.ideas.map(i=>`<li class="${i.bought?'got':''}"><span class="t ed" data-ei="${p.id}|${i.id}" role="button" tabindex="0"><span>${i.text?esc(i.text):'<em>Idée à trouver</em>'}</span>${i.where?`<small>📍 ${esc(i.where)}</small>`:''}</span><span class="p">≈ ${eur(i.price)}</span>${i.bought?(()=>{const b=p.bought.find(x=>x.idea===i.id);return b?`<button class="wrapb" data-wrap="${p.id}|${b.id}" aria-pressed="${!!b.wrapped}"><span class="bx">${b.wrapped?'✓':''}</span>Emballé</button>`:'<span class="st ok">Acheté</span>'})():`<button class="mini r" data-buy="${p.id}|${i.id}">Acheté</button>`}<button class="x" data-ei="${p.id}|${i.id}" aria-label="Modifier l'idée">✎</button></li>`).join(''):'<li><span class="t meta">Pas encore d’idée</span></li>'}</ul>
     <form id="fi" class="card" style="margin-top:10px;box-shadow:none"><div class="two"><input id="fiT" placeholder="Nouvelle idée (facultatif)" autocomplete="off"><input id="fiP" inputmode="decimal" placeholder="≈ Prix €" required></div>
       <div class="two" style="margin-top:8px"><input id="fiW" list="shops" placeholder="Où l’acheter ? (facultatif)" autocomplete="off"><button class="btn g">＋ Ajouter</button></div></form>
     <h3 class="sect">🎁 Achetés</h3>
-    <ul class="items">${p.bought.length?p.bought.map(b=>`<li><button class="wrapb" data-wrap="${p.id}|${b.id}" aria-pressed="${!!b.wrapped}"><span class="bx">${b.wrapped?'✓':''}</span>Emballé</button><span class="t"><span>${b.text?esc(b.text):'<em>Cadeau</em>'}</span><small>${b.idea?'idée de la liste':'en plus'}${b.where?' · '+esc(b.where):''}</small></span><span class="p"><b>${eur(b.price)}</b></span><button class="x" data-delbuy="${b.id}" aria-label="Retirer l'achat">✕</button></li>`).join(''):'<li><span class="t meta">Rien d’acheté pour l’instant</span></li>'}</ul>
+    <ul class="items">${p.bought.length?p.bought.map(b=>`<li><button class="wrapb" data-wrap="${p.id}|${b.id}" aria-pressed="${!!b.wrapped}"><span class="bx">${b.wrapped?'✓':''}</span>Emballé</button><span class="t ed" data-eb="${p.id}|${b.id}" role="button" tabindex="0"><span>${b.text?esc(b.text):'<em>Cadeau</em>'}</span><small>${b.idea?'idée de la liste':'en plus'}${b.where?' · '+esc(b.where):''}</small></span><span class="p"><b>${eur(b.price)}</b></span><button class="x" data-eb="${p.id}|${b.id}" aria-label="Modifier le cadeau">✎</button></li>`).join(''):'<li><span class="t meta">Rien d’acheté pour l’instant</span></li>'}</ul>
     <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" data-buyfor="${p.id}">🎁 J’ai acheté un cadeau</button><button class="btn o" data-edit="${p.id}">Modifier</button></div>`;
     $('fi').onsubmit=e=>{e.preventDefault();const pr=num($('fiP').value);if(isNaN(pr)){$('fiP').focus();return}p.ideas.push({id:uid(),text:$('fiT').value.trim(),price:pr,where:$('fiW').value.trim(),bought:false});commit();snap(`Idée ajoutée pour ${p.name}`);$('fiT').focus()};
   };
@@ -406,11 +407,38 @@ function settingsSheet(){
     $('fsGo').onclick=()=>{try{const d=norm(JSON.parse($('fsT').value));snap('Liste importée');S=d;commit();closeSh()}catch(e){$('fsT').style.borderColor='var(--red)'}}};
   $('fsRst').onclick=()=>{$('fsRstBox').innerHTML='<p class="meta">Toutes les personnes, idées et achats seront effacés.</p><button class="btn w" id="fsYes" type="button">Oui, tout effacer</button>';$('fsYes').onclick=()=>{snap('Liste effacée');S={people:[],budget:0};commit();closeSh()}};
 }
+function editSheet(pid,kind,id,back){const p=P(pid);if(!p)return;const isI=kind==='i';const it=(isI?p.ideas:p.bought).find(x=>x.id===id);if(!it)return;
+  const b=isI&&it.bought?p.bought.find(x=>x.idea===it.id):null;
+  openSh(head(isI?'✎ Modifier l’idée':'✎ Modifier le cadeau')+`<form id="fe"><label class="fl" for="feN">Pour qui ?</label><select id="feN">${S.people.map(q=>`<option value="${q.id}"${q.id===p.id?' selected':''}>${esc(q.name)}</option>`).join('')}</select>
+    <label class="fl" for="feT">${isI?'Idée':'Cadeau'}</label><input id="feT" autocomplete="off" placeholder="facultatif">
+    <div class="two"><div><label class="fl" for="feW">${isI?'Où l’acheter ?':'Magasin'}</label><input id="feW" list="shops" autocomplete="off" placeholder="facultatif"></div><div><label class="fl" for="feP">${isI?'Prix estimé':'Prix payé'}</label><input id="feP" inputmode="decimal" placeholder="€"></div></div>
+    ${b?`<label class="fl" for="feB">Prix payé</label><input id="feB" inputmode="decimal" placeholder="€">`:''}
+    ${!isI||b?`<label class="chk"><input type="checkbox" id="feR"${(isI?b:it).wrapped?' checked':''}> Emballé 🎀</label>`:''}
+    ${isI&&it.bought?`<label class="chk"><input type="checkbox" id="feU"> Annuler l’achat (remettre dans la liste de courses)</label>`:''}
+    <div class="row" style="margin-top:16px"><button class="btn g" style="flex:1">Enregistrer</button><button type="button" class="btn o" id="feDel" style="color:var(--red)">Supprimer</button></div></form>`,null,'#feT');
+  $('feT').value=it.text||'';$('feW').value=it.where||'';$('feP').value=it.price??'';if(b)$('feB').value=b.price??'';
+  const done=q=>{if(back)personSheet(q.id);else closeSh()};
+  $('fe').onsubmit=e=>{e.preventDefault();const pr=num($('feP').value);if(isNaN(pr)){$('feP').focus();return}
+    let bp=NaN;if(b){bp=num($('feB').value);if(isNaN(bp)){$('feB').focus();return}}
+    it.text=$('feT').value.trim();it.where=$('feW').value.trim();it.price=pr;
+    if(b){b.price=bp;b.text=b.text||it.text;b.where=b.where||it.where}
+    const w=$('feR')?$('feR').checked:false;if(isI&&b)b.wrapped=w;else if(!isI)it.wrapped=w;
+    if(isI&&$('feU')&&$('feU').checked){it.bought=false;p.bought=p.bought.filter(x=>x.idea!==it.id)}
+    let q=p;const np=P($('feN').value);
+    if(np&&np!==p){q=np;if(isI){p.ideas=p.ideas.filter(x=>x!==it);np.ideas.push(it);const bb=p.bought.filter(x=>x.idea===it.id);p.bought=p.bought.filter(x=>x.idea!==it.id);np.bought.push(...bb)}
+      else{p.bought=p.bought.filter(x=>x!==it);const li=it.idea&&p.ideas.find(x=>x.id===it.idea);if(li)li.bought=false;it.idea=null;np.bought.push(it)}}
+    commit();snap('Modifié ✓');done(q)};
+  $('feDel').onclick=()=>{snap(isI?'Idée supprimée':'Cadeau retiré');
+    if(isI){p.ideas=p.ideas.filter(x=>x!==it);p.bought.forEach(x=>{if(x.idea===it.id)x.idea=null})}
+    else{const li=it.idea&&p.ideas.find(x=>x.id===it.idea);if(li)li.bought=false;p.bought=p.bought.filter(x=>x!==it)}
+    commit();done(p)};
+}
 $('btnSet').onclick=settingsSheet;$('fabIdea').onclick=()=>ideaSheet(sheet&&sheet.pid);$('fabBuy').onclick=()=>buySheet(sheet&&sheet.pid,null,!!(sheet&&sheet.pid));
 
 /* ---------- clics délégués ---------- */
-document.addEventListener('click',e=>{const t=e.target.closest('[data-open],[data-buy],[data-buyfor],[data-wrap],[data-delidea],[data-delbuy],[data-edit],[data-act],[data-idea],[data-go],[data-grp],[data-smode],[data-rfil]');if(!t)return;const d=t.dataset;
-  if(d.open)personSheet(d.open);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ei],[data-eb],[data-open],[data-buy],[data-buyfor],[data-wrap],[data-delidea],[data-delbuy],[data-edit],[data-act],[data-idea],[data-go],[data-grp],[data-smode],[data-rfil]');if(!t)return;const d=t.dataset;
+  if(d.ei||d.eb){const [pi,id]=(d.ei||d.eb).split('|');editSheet(pi,d.ei?'i':'b',id,!!(sheet&&sheet.pid))}
+  else if(d.open)personSheet(d.open);
   else if(d.buy){const [p,i]=d.buy.split('|');buySheet(p,i,!!(sheet&&sheet.pid))}
   else if(d.buyfor)buySheet(d.buyfor,null,true);
   else if(d.wrap){const [pi,bi]=d.wrap.split('|');const b=P(pi)&&P(pi).bought.find(x=>x.id===bi);if(b){b.wrapped=!b.wrapped;commit()}}
