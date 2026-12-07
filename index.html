@@ -140,8 +140,8 @@ ul.items .t{flex:1;overflow-wrap:anywhere}ul.items .t small{display:block;color:
 li.got .t>span{text-decoration:line-through;color:var(--mute)}
 .who{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}.dot{width:10px;height:10px;border-radius:50%;flex:none}
 .grp{font:700 13px Figtree,sans-serif;color:var(--mute);margin:14px 0 2px;text-transform:none}
-.wrapb{min-width:44px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:18px;filter:grayscale(1);opacity:.55}
-.wrapb[aria-pressed=true]{filter:none;opacity:1;background:var(--red2);border-color:var(--red)}
+.wrapb{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap;flex:none}.wrapb .bx{width:20px;height:20px;border-radius:6px;border:2px solid var(--mute);display:grid;place-items:center;font-size:13px;color:#fff}.wrapb[aria-pressed=true] .bx{background:var(--red);border-color:var(--red)}
+.wrapb[aria-pressed=true]{background:var(--red2);border-color:var(--red);color:var(--red)}
 </style>
 <section class="view" id="v-shop" hidden>
   <div class="search"><input id="sSearch" placeholder="Rechercher un cadeau, un magasin…" aria-label="Rechercher"></div>
@@ -223,10 +223,16 @@ const col=p=>COLORS[(+p.color||0)%COLORS.length];
 const ini=n=>(n.trim()[0]||'?').toUpperCase();
 
 function stats(p){const est=p.ideas.reduce((a,i)=>a+(+i.price||0),0),left=p.ideas.filter(i=>!i.bought).reduce((a,i)=>a+(+i.price||0),0),spent=p.bought.reduce((a,b)=>a+(+b.price||0),0);
-  const nLeft=p.ideas.filter(i=>!i.bought).length;return{est,left,spent,pct:est>0?left/est:0,n:p.ideas.length,nLeft,nGot:p.bought.length,nWrap:p.bought.filter(b=>b.wrapped).length,done:p.ideas.length>0&&nLeft===0||(!p.ideas.length&&p.bought.length>0)}}
-function totals(){let est=0,left=0,spent=0,n=0,nGot=0,nWrap=0,bud=0;for(const p of S.people){const s=stats(p);est+=s.est;left+=s.left;spent+=s.spent;n+=s.nLeft;nGot+=s.nGot;nWrap+=s.nWrap;bud+=p.budget}
-  return{est,left,spent,nLeft:n,nGot,nWrap,bud:S.budget||(S.people.length&&S.people.every(p=>p.budget)?bud:0),pct:est>0?left/est:0}}
-function status(p,s){return s.done?'<span class="st ok">Terminé ✓</span>':!s.n&&!s.nGot?'<span class="st no">À trouver</span>':'<span class="st go">En cours</span>'}
+  const nLeft=p.ideas.filter(i=>!i.bought).length;
+  /* chaque cadeau : acheté = 50 %, acheté + emballé = 100 % (pondéré par le prix) */
+  const it=[...p.ideas.map(i=>{const b=i.bought&&p.bought.find(x=>x.idea===i.id);return{w:+i.price||0,f:!i.bought?0:(b&&b.wrapped?1:.5)}}),
+    ...p.bought.filter(b=>!b.idea||!p.ideas.some(i=>i.id===b.idea)).map(b=>({w:+b.price||0,f:b.wrapped?1:.5}))];
+  let W=it.reduce((a,x)=>a+x.w,0),D=it.reduce((a,x)=>a+x.w*x.f,0);if(!W&&it.length){W=it.length;D=it.reduce((a,x)=>a+x.f,0)}
+  const nWrap=p.bought.filter(b=>b.wrapped).length;
+  return{est,left,spent,W,D,pct:W>0?1-D/W:0,n:p.ideas.length,nLeft,nGot:p.bought.length,nWrap,bought:it.length>0&&nLeft===0,done:it.length>0&&nLeft===0&&nWrap===p.bought.length}}
+function totals(){let est=0,left=0,spent=0,n=0,nGot=0,nWrap=0,bud=0,W=0,D=0;for(const p of S.people){const s=stats(p);W+=s.W;D+=s.D;est+=s.est;left+=s.left;spent+=s.spent;n+=s.nLeft;nGot+=s.nGot;nWrap+=s.nWrap;bud+=p.budget}
+  return{est,left,spent,nLeft:n,nGot,nWrap,bud:S.budget||(S.people.length&&S.people.every(p=>p.budget)?bud:0),pct:W>0?1-D/W:0}}
+function status(p,s){return s.done?'<span class="st ok">Terminé ✓</span>':s.bought?'<span class="st go">À emballer 🎀</span>':!s.n&&!s.nGot?'<span class="st no">À trouver</span>':'<span class="st go">En cours</span>'}
 
 /* ---------- sauvegarde ---------- */
 function commit(){
@@ -291,17 +297,17 @@ function renderShop(){
   $('sList').innerHTML=html;
   const got=S.people.flatMap(p=>p.bought.filter(m(p)).map(b=>({p,b}))).sort((a,b)=>(!!a.b.wrapped-!!b.b.wrapped));
   const nw=got.filter(x=>!x.b.wrapped).length;$('wCount').textContent=got.length?`${nw} à emballer`:'';
-  $('wList').innerHTML=got.length?'<ul class="items">'+got.map(({p,b})=>`<li class="${b.wrapped?'got':''}"><button class="wrapb" data-wrap="${p.id}|${b.id}" aria-pressed="${!!b.wrapped}" aria-label="Emballé">🎀</button><span class="t"><span>${b.text?esc(b.text):'<em>Cadeau</em>'}</span><small><span class="who"><span class="dot" style="background:${col(p)}"></span>${esc(p.name)}</span>${b.where?' · '+esc(b.where):''}</small></span><span class="p">${eur(b.price)}</span></li>`).join('')+'</ul>':'<p class="empty">Aucun achat pour l’instant</p>';
+  $('wList').innerHTML=got.length?'<ul class="items">'+got.map(({p,b})=>`<li class="${b.wrapped?'got':''}"><button class="wrapb" data-wrap="${p.id}|${b.id}" aria-pressed="${!!b.wrapped}"><span class="bx">${b.wrapped?'✓':''}</span>Emballé</button><span class="t"><span>${b.text?esc(b.text):'<em>Cadeau</em>'}</span><small><span class="who"><span class="dot" style="background:${col(p)}"></span>${esc(p.name)}</span>${b.where?' · '+esc(b.where):''}</small></span><span class="p">${eur(b.price)}</span></li>`).join('')+'</ul>':'<p class="empty">Aucun achat pour l’instant</p>';
 }
 function renderRecap(){
   const t=totals(),ppl=S.people.map(p=>({p,s:stats(p)}));const done=ppl.filter(x=>x.s.done).length;
-  $('rHead').textContent=!S.people.length?'Ton bilan apparaîtra ici':t.est&&!t.left?'Tout est acheté, bravo ! 🎉':`${t.est?Math.round((1-t.pct)*100):0} % fait · encore ${eur(t.left)} à acheter`;
+  $('rHead').textContent=!S.people.length?'Ton bilan apparaîtra ici':t.nGot&&!t.nLeft&&t.nWrap===t.nGot?'Tout est acheté et emballé, bravo ! 🎉':!t.nLeft&&t.nGot?`Tout est acheté · ${t.nGot-t.nWrap} cadeau${t.nGot-t.nWrap>1?'x':''} à emballer`:`${Math.round((1-t.pct)*100)} % fait · encore ${eur(t.left)} à acheter`;
   $('rSub').textContent=S.people.length?`${done} personne${done>1?'s':''} terminée${done>1?'s':''} sur ${S.people.length} · ${eur(t.spent)} dépensé${t.bud?` · budget ${eur(t.bud)} (${t.spent+t.left>t.bud?'dépassé de '+eur(t.spent+t.left-t.bud):'reste '+eur(t.bud-t.spent-t.left)})`:''}`:'';
   const max=Math.max(1,...ppl.map(x=>x.s.spent+x.s.left));
   $('rBars').innerHTML=ppl.length?ppl.slice().sort((a,b)=>b.s.left-a.s.left).map(({p,s})=>`<div class="brow"><span class="n">${esc(p.name)}</span><div class="pbar"><b style="width:${s.spent/max*100}%"></b><u style="width:${s.left/max*100}%"></u></div><span class="v num">${eur(s.spent)} / ${eur(s.spent+s.left)}</span></div>`).join(''):'<p class="empty">Aucune donnée</p>';
-  const pc=s=>s.done?'✓':s.n?Math.round((1-s.pct)*100)+' %':'–';
+  const pc=s=>s.done?'✓':s.W?Math.round((1-s.pct)*100)+' %':'–';
   $('rBody').innerHTML=ppl.length?ppl.map(({p,s})=>`<tr><td><span class="who" style="color:var(--ink)"><span class="dot" style="background:${col(p)}"></span>${esc(p.name)}</span></td><td class="hb">${p.budget?eur(p.budget):'–'}</td><td>${eur(s.est)}</td><td class="${p.budget&&s.spent+s.left>p.budget?'over':''}">${eur(s.spent)}</td><td>${eur(s.left)}</td><td>${pc(s)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Aucune personne</td></tr>';
-  $('rFoot').innerHTML=ppl.length?`<tr><td>Total</td><td class="hb">${t.bud?eur(t.bud):'–'}</td><td>${eur(t.est)}</td><td>${eur(t.spent)}</td><td>${eur(t.left)}</td><td>${t.est?Math.round((1-t.pct)*100)+' %':'–'}</td></tr>`:'';
+  $('rFoot').innerHTML=ppl.length?`<tr><td>Total</td><td class="hb">${t.bud?eur(t.bud):'–'}</td><td>${eur(t.est)}</td><td>${eur(t.spent)}</td><td>${eur(t.left)}</td><td>${S.people.some(p=>stats(p).W)?Math.round((1-t.pct)*100)+' %':'–'}</td></tr>`:'';
   const all=S.people.flatMap(p=>p.ideas.map(i=>({p,i})));
   $('rFil').innerHTML=[['open','À acheter',all.filter(x=>!x.i.bought).length],['done','Achetées',all.filter(x=>x.i.bought).length],['all','Toutes',all.length]].map(([k,l,n])=>`<button class="chip" data-rfil="${k}" aria-pressed="${rFil===k}">${l} (${n})</button>`).join('');
   const sh=all.filter(x=>rFil==='all'||(rFil==='open'?!x.i.bought:x.i.bought)).sort((a,b)=>(+b.i.price||0)-(+a.i.price||0));
@@ -343,11 +349,11 @@ function personSheet(id){
       <div class="pbar" style="margin:10px 0 6px"><b style="width:${s.spent/tot*100}%"></b><u style="width:${s.left/tot*100}%"></u></div>
       <div class="meta">Estimé ${eur(s.est)} · Dépensé <b style="color:var(--ink)">${eur(s.spent)}</b> · Reste ${eur(s.left)}</div>${bud}</div>
     <h3 class="sect" style="margin-top:6px">💡 Idées</h3>
-    <ul class="items">${p.ideas.length?p.ideas.map(i=>`<li class="${i.bought?'got':''}"><span class="t"><span>${i.text?esc(i.text):'<em>Idée à trouver</em>'}</span>${i.where?`<small>📍 ${esc(i.where)}</small>`:''}</span><span class="p">≈ ${eur(i.price)}</span>${i.bought?'<span class="st ok">Acheté</span>':`<button class="mini r" data-buy="${p.id}|${i.id}">Acheté</button>`}<button class="x" data-delidea="${i.id}" aria-label="Supprimer l'idée">✕</button></li>`).join(''):'<li><span class="t meta">Pas encore d’idée</span></li>'}</ul>
+    <ul class="items">${p.ideas.length?p.ideas.map(i=>`<li class="${i.bought?'got':''}"><span class="t"><span>${i.text?esc(i.text):'<em>Idée à trouver</em>'}</span>${i.where?`<small>📍 ${esc(i.where)}</small>`:''}</span><span class="p">≈ ${eur(i.price)}</span>${i.bought?(()=>{const b=p.bought.find(x=>x.idea===i.id);return b?`<button class="wrapb" data-wrap="${p.id}|${b.id}" aria-pressed="${!!b.wrapped}"><span class="bx">${b.wrapped?'✓':''}</span>Emballé</button>`:'<span class="st ok">Acheté</span>'})():`<button class="mini r" data-buy="${p.id}|${i.id}">Acheté</button>`}<button class="x" data-delidea="${i.id}" aria-label="Supprimer l'idée">✕</button></li>`).join(''):'<li><span class="t meta">Pas encore d’idée</span></li>'}</ul>
     <form id="fi" class="card" style="margin-top:10px;box-shadow:none"><div class="two"><input id="fiT" placeholder="Nouvelle idée (facultatif)" autocomplete="off"><input id="fiP" inputmode="decimal" placeholder="≈ Prix €" required></div>
       <div class="two" style="margin-top:8px"><input id="fiW" list="shops" placeholder="Où l’acheter ? (facultatif)" autocomplete="off"><button class="btn g">＋ Ajouter</button></div></form>
     <h3 class="sect">🎁 Achetés</h3>
-    <ul class="items">${p.bought.length?p.bought.map(b=>`<li><button class="wrapb" data-wrap="${p.id}|${b.id}" aria-pressed="${!!b.wrapped}" aria-label="Emballé">🎀</button><span class="t"><span>${b.text?esc(b.text):'<em>Cadeau</em>'}</span><small>${b.idea?'idée de la liste':'en plus'}${b.where?' · '+esc(b.where):''}</small></span><span class="p"><b>${eur(b.price)}</b></span><button class="x" data-delbuy="${b.id}" aria-label="Retirer l'achat">✕</button></li>`).join(''):'<li><span class="t meta">Rien d’acheté pour l’instant</span></li>'}</ul>
+    <ul class="items">${p.bought.length?p.bought.map(b=>`<li><button class="wrapb" data-wrap="${p.id}|${b.id}" aria-pressed="${!!b.wrapped}"><span class="bx">${b.wrapped?'✓':''}</span>Emballé</button><span class="t"><span>${b.text?esc(b.text):'<em>Cadeau</em>'}</span><small>${b.idea?'idée de la liste':'en plus'}${b.where?' · '+esc(b.where):''}</small></span><span class="p"><b>${eur(b.price)}</b></span><button class="x" data-delbuy="${b.id}" aria-label="Retirer l'achat">✕</button></li>`).join(''):'<li><span class="t meta">Rien d’acheté pour l’instant</span></li>'}</ul>
     <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" data-buyfor="${p.id}">🎁 J’ai acheté un cadeau</button><button class="btn o" data-edit="${p.id}">Modifier</button></div>`;
     $('fi').onsubmit=e=>{e.preventDefault();const pr=num($('fiP').value);if(isNaN(pr)){$('fiP').focus();return}p.ideas.push({id:uid(),text:$('fiT').value.trim(),price:pr,where:$('fiW').value.trim(),bought:false});commit();snap(`Idée ajoutée pour ${p.name}`);$('fiT').focus()};
   };
@@ -362,11 +368,11 @@ function ideaSheet(pid){const p=pid&&P(pid);
     const q=findOrAdd(n);q.ideas.push({id:uid(),text:$('fqT').value.trim(),price:pr,where:$('fqW').value.trim(),bought:false});commit();snap(`${eur(pr)} ajouté pour ${q.name}`);
     $('fqT').value='';$('fqP').value='';$('fqW').value='';$('fqT').focus()};
 }
-function buySheet(pid,iid){
+function buySheet(pid,iid,back){
   openSh(head('🎁 J’ai acheté un cadeau')+`<form id="fb"><label class="fl" for="fbN">Pour qui ?</label><input id="fbN" list="names" required autocomplete="off" placeholder="Prénom" value="${pid&&P(pid)?esc(P(pid).name):''}">
     <label class="fl" for="fbI">C’était quelle idée ?</label><select id="fbI"></select>
     <label class="fl" for="fbT">Cadeau (facultatif)</label><input id="fbT" autocomplete="off" placeholder="Nom du cadeau">
-    <div class="two"><div><label class="fl" for="fbW">Magasin</label><input id="fbW" list="shops" autocomplete="off" placeholder="facultatif"></div><div><label class="fl" for="fbP">Prix payé</label><input id="fbP" inputmode="decimal" placeholder="€" required></div></div>
+    <div class="two"><div><label class="fl" for="fbW">Magasin</label><input id="fbW" list="shops" autocomplete="off" placeholder="facultatif"></div><div><label class="fl" for="fbP">Prix payé</label><input id="fbP" inputmode="decimal" placeholder="€"></div></div>
     <label class="chk"><input type="checkbox" id="fbR"> Déjà emballé 🎀</label>
     <button class="btn w" style="margin-top:14px">✓ Valider l’achat</button></form>`,null,pid?'#fbP':'#fbN');
   const fill=keep=>{const p=S.people.find(x=>x.name.toLowerCase()===$('fbN').value.trim().toLowerCase());const open_=p?p.ideas.filter(i=>!i.bought):[];
@@ -380,7 +386,7 @@ function buySheet(pid,iid){
     if(isNaN(pr)){if($('fbP').value.trim()===''&&i0)pr=+i0.price||0;else{$('fbP').focus();return}}
     const p=findOrAdd(n);const idea=p.ideas.find(x=>x.id===$('fbI').value);if(idea)idea.bought=true;
     p.bought.push({id:uid(),text:$('fbT').value.trim()||(idea?idea.text:''),price:pr,idea:idea?idea.id:null,where:$('fbW').value.trim(),wrapped:$('fbR').checked});
-    commit();snap(`🎁 ${eur(pr)} pour ${p.name}`);if(pid)personSheet(p.id);else closeSh()};
+    commit();snap(`🎁 ${eur(pr)} pour ${p.name}`);if(back)personSheet(p.id);else closeSh()};
 }
 function settingsSheet(){
   const onClaude=!!dbDoc||!!(window.claude&&window.claude.use);
@@ -400,13 +406,13 @@ function settingsSheet(){
     $('fsGo').onclick=()=>{try{const d=norm(JSON.parse($('fsT').value));snap('Liste importée');S=d;commit();closeSh()}catch(e){$('fsT').style.borderColor='var(--red)'}}};
   $('fsRst').onclick=()=>{$('fsRstBox').innerHTML='<p class="meta">Toutes les personnes, idées et achats seront effacés.</p><button class="btn w" id="fsYes" type="button">Oui, tout effacer</button>';$('fsYes').onclick=()=>{snap('Liste effacée');S={people:[],budget:0};commit();closeSh()}};
 }
-$('btnSet').onclick=settingsSheet;$('fabIdea').onclick=()=>ideaSheet(sheet&&sheet.pid);$('fabBuy').onclick=()=>buySheet(sheet&&sheet.pid);
+$('btnSet').onclick=settingsSheet;$('fabIdea').onclick=()=>ideaSheet(sheet&&sheet.pid);$('fabBuy').onclick=()=>buySheet(sheet&&sheet.pid,null,!!(sheet&&sheet.pid));
 
 /* ---------- clics délégués ---------- */
 document.addEventListener('click',e=>{const t=e.target.closest('[data-open],[data-buy],[data-buyfor],[data-wrap],[data-delidea],[data-delbuy],[data-edit],[data-act],[data-idea],[data-go],[data-grp],[data-smode],[data-rfil]');if(!t)return;const d=t.dataset;
   if(d.open)personSheet(d.open);
-  else if(d.buy){const [p,i]=d.buy.split('|');buySheet(p,i)}
-  else if(d.buyfor)buySheet(d.buyfor);
+  else if(d.buy){const [p,i]=d.buy.split('|');buySheet(p,i,!!(sheet&&sheet.pid))}
+  else if(d.buyfor)buySheet(d.buyfor,null,true);
   else if(d.wrap){const [pi,bi]=d.wrap.split('|');const b=P(pi)&&P(pi).bought.find(x=>x.id===bi);if(b){b.wrapped=!b.wrapped;commit()}}
   else if(d.delidea&&sheet){const p=P(sheet.pid);snap('Idée supprimée');p.ideas=p.ideas.filter(i=>i.id!==d.delidea);p.bought.forEach(b=>{if(b.idea===d.delidea)b.idea=null});commit()}
   else if(d.delbuy&&sheet){const p=P(sheet.pid);snap('Achat retiré');const b=p.bought.find(x=>x.id===d.delbuy);if(b&&b.idea){const i=p.ideas.find(x=>x.id===b.idea);if(i)i.bought=false}p.bought=p.bought.filter(x=>x.id!==d.delbuy);commit()}
