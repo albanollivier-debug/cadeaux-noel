@@ -104,12 +104,25 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
 .sum tfoot td{font-weight:700;border:0;border-top:2px solid var(--ink);background:var(--pine2)}
 .sum .ok{color:var(--pine);font-weight:700}
 @media(max-width:600px){.sum td,.sum th{padding:8px 5px;font-size:14px}.tab{font-size:14px}}
+.sect{font-size:21px;margin:26px 0 10px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px}.legend span{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.brow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0}
+.brow .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.track{display:flex;height:16px;border-radius:6px;background:var(--pine2);overflow:hidden}
+.track b{background:var(--pine)}.track u{background:var(--gold)}
+.brow .v{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute)}
+.todo .who{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.todo .who h3{margin:0;font:700 18px Fraunces,serif}
+.mini{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;font-size:14px;white-space:nowrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{min-height:36px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:14px}.chip[aria-pressed=true]{background:var(--pine);color:#fff;border-color:var(--pine)}
+.who-tag{font-size:12px;color:var(--mute);white-space:nowrap}
+@media(max-width:600px){.brow{grid-template-columns:minmax(0,1fr) auto}.brow .track{grid-column:1/-1;order:3}}
 .save{font-size:13px;color:var(--mute);text-align:center;margin-top:20px}
 </style>
 <nav class="tabs"><div class="wrap" role="tablist">
   <button class="tab" role="tab" id="tIdeas" aria-selected="true">🎁 Idées &amp; prix</button>
   <button class="tab" role="tab" id="tBuy" aria-selected="false">🛍️ J'ai acheté</button>
-  <button class="tab" role="tab" id="tSum" aria-selected="false">📋 Résumé</button>
+  <button class="tab" role="tab" id="tSum" aria-selected="false">📊 Tableau de bord</button>
 </div></nav>
 
 <main><div class="wrap">
@@ -135,9 +148,18 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
     <div id="buyList"></div>
   </section>
   <section class="panel" id="pSum" hidden>
+    <div class="card"><h2 id="dHead" style="font-size:24px"></h2><p class="meta" id="dSub" style="margin:6px 0 0"></p></div>
+    <div class="card"><h2 style="font-size:19px;margin-bottom:4px">Avancement par personne</h2>
+      <div class="legend meta"><span><i style="background:var(--pine)"></i>Dépensé</span><span><i style="background:var(--gold)"></i>Reste à acheter (estimé)</span></div>
+      <div id="dBars"></div></div>
+    <h2 class="sect">Tableau récap</h2>
     <div class="card" style="padding:6px 0 0;overflow:hidden"><div class="scroll"><table class="sum">
       <thead><tr><th>Personne</th><th>Estimé</th><th>Dépensé</th><th>Reste</th><th>Fait</th></tr></thead>
       <tbody id="sumBody"></tbody><tfoot id="sumFoot"></tfoot></table></div></div>
+    <h2 class="sect">Reste à faire</h2>
+    <div id="dTodo"></div>
+    <h2 class="sect">Toutes les idées</h2>
+    <div class="card"><div class="chips" id="dFilter"></div><ul class="items" id="dIdeas"></ul></div>
   </section>
   <form class="card" id="sync" hidden style="margin-top:20px">
     <h2 style="margin-bottom:6px;font-size:19px">🔄 Synchronisation entre appareils</h2>
@@ -229,7 +251,29 @@ function prefill(){
   const p=S.people.find(x=>x.id===$('bPerson').value);const i=p&&p.ideas.find(x=>x.id===$('bIdea').value);
   if(i){$('bText').value=i.text;$('bPrice').placeholder='≈ '+(+i.price||0)+' €'}else{$('bPrice').placeholder='Prix €'}
 }
-function renderSum(){
+let dFil='open';
+function renderDash(){
+  const t=totals();const ppl=S.people.map(p=>({p,s:stats(p)}));
+  const done=ppl.filter(x=>x.s.n&&!x.s.nLeft).length, noIdea=ppl.filter(x=>!x.s.n).length;
+  const openN=ppl.reduce((a,x)=>a+x.s.nLeft,0);
+  $('dHead').textContent=!S.people.length?'Ton tableau de bord se remplira dès ta première personne':t.est&&!t.left?'Tout est acheté, bravo !':`${t.est?Math.round((1-t.pct)*100):0} % fait · encore ${eur(t.left)} à acheter`;
+  $('dSub').textContent=S.people.length?`${done} personne${done>1?'s':''} terminée${done>1?'s':''} sur ${S.people.length} · ${openN} cadeau${openN>1?'x':''} à trouver · ${eur(t.spent)} déjà dépensé${noIdea?` · ${noIdea} sans idée`:''}`:'';
+  const max=Math.max(1,...ppl.map(x=>x.s.spent+x.s.left));
+  $('dBars').innerHTML=ppl.length?ppl.slice().sort((a,b)=>b.s.left-a.s.left).map(({p,s})=>`<div class="brow"><span class="n">${esc(p.name)}</span><div class="track" title="Dépensé ${eur(s.spent)} · reste ${eur(s.left)}"><b style="width:${s.spent/max*100}%"></b><u style="width:${s.left/max*100}%"></u></div><span class="v">${s.n&&!s.nLeft?'✓ '+eur(s.spent):eur(s.spent)+' / '+eur(s.spent+s.left)}</span></div>`).join(''):'<p class="empty">Aucune donnée</p>';
+  const todo=ppl.filter(x=>x.s.nLeft||!x.s.n).sort((a,b)=>b.s.left-a.s.left);
+  $('dTodo').innerHTML=!S.people.length?'<div class="card empty">Rien pour l’instant.</div>':!todo.length?'<div class="card empty">Plus rien à acheter 🎉</div>':todo.map(({p,s})=>`<div class="card todo"><div class="who"><h3>${esc(p.name)}</h3><span class="meta">${s.n?`reste ${eur(s.left)}`:'aucune idée'}</span></div>
+    <ul class="items">${s.n?p.ideas.filter(i=>!i.bought).map(i=>`<li><span class="t">${i.text?esc(i.text):'<em>Idée à trouver</em>'}</span><span class="p">≈ ${eur(+i.price||0)}</span><button class="mini" data-go="${p.id}|${i.id}">J’ai acheté</button></li>`).join(''):`<li><span class="t meta">Pas encore d’idée</span><button class="mini" data-add="${esc(p.name)}">Ajouter une idée</button></li>`}</ul></div>`).join('');
+  const all=S.people.flatMap(p=>p.ideas.map(i=>({p,i})));
+  const shown=all.filter(x=>dFil==='all'||(dFil==='open'?!x.i.bought:x.i.bought));
+  $('dFilter').innerHTML=[['open','À acheter',all.filter(x=>!x.i.bought).length],['done','Achetées',all.filter(x=>x.i.bought).length],['all','Toutes',all.length]].map(([k,l,n])=>`<button class="chip" data-fil="${k}" aria-pressed="${dFil===k}">${l} (${n})</button>`).join('');
+  $('dIdeas').innerHTML=shown.length?shown.sort((a,b)=>(+b.i.price||0)-(+a.i.price||0)).map(({p,i})=>{const got=p.bought.find(b=>b.idea===i.id);return `<li class="${i.bought?'got':''}"><span class="t">${i.text?esc(i.text):'<em>Idée à trouver</em>'} <span class="who-tag">· ${esc(p.name)}</span></span><span class="p">${got?eur(+got.price||0):'≈ '+eur(+i.price||0)}</span></li>`}).join(''):'<li><span class="t meta">Aucune idée dans cette catégorie</span></li>';
+}
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-fil]');if(f){dFil=f.dataset.fil;renderDash();return}
+  const g=e.target.closest('[data-go]');if(g){const [pid,iid]=g.dataset.go.split('|');setTab('buy');$('bPerson').value=pid;$('bText').value='';fillIdeas();$('bIdea').value=iid;prefill();$('bPrice').focus();scrollTo({top:$('fBuy').offsetTop-80,behavior:'smooth'});return}
+  const a=e.target.closest('[data-add]');if(a){setTab('ideas');$('iName').value=a.dataset.add;$('iIdea').focus();scrollTo({top:$('fPerson').offsetTop-80,behavior:'smooth'})}
+});
+function renderSum(){renderDash();
   const pc=s=>s.n?Math.round((1-s.pct)*100)+' %':'–';
   $('sumBody').innerHTML=S.people.length?S.people.map(p=>{const s=stats(p);const done=s.n&&!s.nLeft;return `<tr><td>${esc(p.name)}</td><td>${eur(s.est)}</td><td>${eur(s.spent)}</td><td>${eur(s.left)}</td><td class="${done?'ok':''}">${done?'✓':pc(s)}</td></tr>`}).join(''):'<tr><td colspan="5" class="empty" style="text-align:center">Aucune personne pour l’instant</td></tr>';
   const t=totals();
