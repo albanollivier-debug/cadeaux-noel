@@ -3,348 +3,450 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b4a35">
 <title>Cadeaux de Noël</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: chaleureux, festif mais net — un carnet de courses de Noël
-   IDEA: une étiquette cadeau / un ruban qui se remplit à mesure des achats
-   PICTURE: grand anneau de progression (reste à faire) + chiffres clés
-   COLOUR and TYPE: vert sapin dominant, rouge ruban, or en accent; Fraunces + Figtree
-   LAYOUT: bandeau résumé en haut, deux onglets (Idées / Achats), une colonne calme */
-:root{color-scheme:light dark;--bg:light-dark(#fbf8f2,#0f1a14);--card:light-dark(#fff,#16251d);--ink:light-dark(#1b2a21,#eef3ee);--mute:light-dark(#5d6b62,#9fb0a5);--line:light-dark(#e6e0d4,#24382c);--pine:#14503a;--pine2:light-dark(#e3efe8,#1d3a2c);--red:#c8323a;--gold:#e7b53c}
+/* VOICE: une appli de Noël chaleureuse et pratique, qu'on ouvre en boutique
+   IDEA: le carnet de cadeaux : étiquettes, ruban rouge, compte à rebours de l'Avent
+   PICTURE: bandeau sapin avec flocons, anneau doré "reste à faire", cartes-étiquettes par personne
+   COLOUR and TYPE: vert sapin dominant, rouge ruban, or des guirlandes, neige crème; Fraunces + Figtree
+   LAYOUT: en-tête résumé, 4 vues (Accueil, Personnes, Courses, Bilan), barre du bas + boutons rapides */
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ee,#0c1712);--card:light-dark(#ffffff,#13241b);--ink:light-dark(#1d2a22,#f1f5ef);--mute:light-dark(#66756b,#9eb2a5);--line:light-dark(#ece4d6,#22372b);--soft:light-dark(#eef5f0,#183126);--pine:#0b4a35;--pine2:#0e6a4a;--red:#d63a3f;--red2:light-dark(#fde8e7,#3a1a1b);--gold:#f2b632;--gold2:light-dark(#fff4d6,#3a2f12);--shadow:0 1px 2px rgba(20,40,30,.06),0 6px 18px rgba(20,40,30,.07)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.num{font-family:Fraunces,Georgia,serif}
-button,input,select{font:inherit;font-size:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:150px}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.num,.p{font-variant-numeric:tabular-nums;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.top{background:var(--pine);color:#f6f1e4;padding:clamp(22px,4vw,48px) max(5vw,16px) 28px;position:relative;overflow:hidden}
-.top::after{content:"";position:absolute;inset:auto 0 0 0;height:10px;background:repeating-linear-gradient(90deg,var(--red) 0 22px,#f6f1e4 22px 30px)}
-.wrap{max-width:980px;margin:0 auto}
-.top h1{margin:0 0 4px;font-size:clamp(30px,6vw,46px);line-height:1.05;text-wrap:balance}
-.top .sub{margin:0 0 18px;color:#cfe0d4}
-.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,4vw,40px);align-items:center}
-.ring{width:clamp(140px,34vw,190px);aspect-ratio:1;position:relative}
+.hd{background:var(--pine);color:#fbf3e2;position:relative;overflow:hidden;padding:18px max(4vw,16px) 30px}
+.hd::before{content:"";position:absolute;inset:0;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M20 8v24M8 20h24M11.5 11.5l17 17M28.5 11.5l-17 17M66 50v18M57 59h18M59.6 52.6l12.8 12.8M72.4 52.6L59.6 65.4'/%3E%3C/g%3E%3Ccircle cx='70' cy='18' r='2' fill='%23fff'/%3E%3Ccircle cx='30' cy='70' r='1.6' fill='%23fff'/%3E%3C/svg%3E")}
+.hd::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9px;background:repeating-linear-gradient(90deg,var(--red) 0 24px,#fbf3e2 24px 32px)}
+.wrap{max-width:1040px;margin:0 auto;position:relative}
+.bar1{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.bar1 h1{margin:0;font-size:clamp(24px,5vw,34px);line-height:1.05;flex:1}
+.cd{background:var(--red);color:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+.ib{min-width:44px;min-height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font-size:19px}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(14px,3vw,32px);align-items:center}
+.ring{width:clamp(128px,30vw,170px);aspect-ratio:1;position:relative}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:14}
-.ring .bgc{stroke:rgba(255,255,255,.14)}
-.ring .fg{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+.ring circle{fill:none;stroke-width:13}.ring .r0{stroke:rgba(255,255,255,.14)}.ring .r1{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .7s ease}
 .ring .lab{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.ring .lab b{font:800 clamp(32px,7vw,44px)/1 Fraunces,serif}
-.ring .lab span{font-size:13px;color:#cfe0d4}
-.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.kpi{background:rgba(255,255,255,.08);border-radius:14px;padding:12px 14px}
-.kpi span{display:block;font-size:13px;color:#cfe0d4}
-.kpi b{font:700 clamp(20px,4.5vw,28px)/1.15 Fraunces,serif;white-space:nowrap}
-.kpi.hl b{color:var(--gold)}
-@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.ring{margin:0 auto}}
+.ring .lab b{font:900 clamp(30px,6vw,42px)/1 Fraunces,serif}.ring .lab span{font-size:13px;color:#cfe3d6}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.k{background:rgba(255,255,255,.09);border-radius:14px;padding:10px 13px}
+.k span{display:block;font-size:13px;color:#cfe3d6}.k b{font:700 clamp(19px,4vw,26px)/1.2 Fraunces,serif;white-space:nowrap}
+.k.g b{color:var(--gold)}.k small{display:block;font-size:12px;color:#cfe3d6;margin-top:2px}
+.sync{font-size:12px;color:#cfe3d6;margin-top:10px;min-height:18px}
+@media(max-width:560px){.hero{grid-template-columns:minmax(0,1fr)}.ring{margin:0 auto}}
 </style>
-<header class="top"><div class="wrap">
-  <h1>Mes cadeaux de Noël</h1>
-  <p class="sub" id="sub">Ajoute les personnes et tes idées, puis coche ce que tu achètes.</p>
+<header class="hd"><div class="wrap">
+  <div class="bar1"><h1>Mes cadeaux de Noël</h1><span class="cd" id="cd">🎄</span><button class="ib" id="btnSet" aria-label="Réglages">⚙︎</button></div>
   <div class="hero">
-    <div class="ring" aria-live="polite">
-      <svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52"/><circle class="fg" id="arc" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
-      <div class="lab"><b id="pct">0 %</b><span>reste à faire</span></div>
-    </div>
-    <div class="kpis">
-      <div class="kpi"><span>Total estimé</span><b id="kEst">0 €</b></div>
-      <div class="kpi"><span>Déjà dépensé</span><b id="kSpent">0 €</b></div>
-      <div class="kpi hl"><span>Reste à acheter (estimé)</span><b id="kLeft">0 €</b></div>
-      <div class="kpi"><span>Total prévu final</span><b id="kFinal">0 €</b></div>
+    <div class="ring" aria-live="polite"><svg viewBox="0 0 120 120"><circle class="r0" cx="60" cy="60" r="52"/><circle class="r1" id="arc" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+      <div class="lab"><b id="pct">0 %</b><span>reste à faire</span></div></div>
+    <div class="kp">
+      <div class="k"><span>Total estimé</span><b id="kEst">0 €</b></div>
+      <div class="k"><span>Déjà dépensé</span><b id="kSpent">0 €</b><small id="kBud"></small></div>
+      <div class="k g"><span>Reste à acheter</span><b id="kLeft">0 €</b></div>
+      <div class="k"><span>Cadeaux</span><b id="kCount">0 / 0</b><small id="kWrap"></small></div>
     </div>
   </div>
+  <div class="sync" id="saveState"></div>
 </div></header>
 
 <style>
-.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.tabs .wrap{display:flex;gap:6px;padding:10px max(5vw,16px) 0}
-.tab{flex:1;max-width:220px;min-height:46px;border:0;border-radius:12px 12px 0 0;background:transparent;color:var(--mute);font-weight:700;cursor:pointer;border-bottom:3px solid transparent}
-.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red);background:var(--pine2)}
-main{padding:20px max(5vw,16px) 60px}
-.panel[hidden]{display:none}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
-.card h2{margin:0;font-size:22px;line-height:1.15}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.row>input,.row>select{flex:1 1 160px}
-input,select{min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
-input.price{flex:0 1 120px;text-align:right}
-.btn{min-height:46px;padding:0 18px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
-.btn.alt{background:var(--pine);}
-.ghost{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--mute);cursor:pointer;border-radius:8px;font-size:18px}
-.ghost:hover{background:var(--pine2);color:var(--ink)}
-.empty{color:var(--mute);text-align:center;padding:26px 10px}
-.phead{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;max-width:170px;min-height:60px;border:0;background:none;cursor:pointer;color:var(--mute);font-size:12px;font-weight:600;display:grid;place-items:center;gap:1px;padding:6px 2px}
+.nav button i{font-style:normal;font-size:21px;line-height:1}
+.nav button[aria-current=true]{color:var(--red)}
+.nav button[aria-current=true] i{transform:scale(1.12)}
+@media(min-width:900px){.nav{position:sticky;top:0;bottom:auto;border:0;border-bottom:1px solid var(--line)}.nav button{display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;min-height:54px}body{padding-bottom:110px}}
+.fab{position:fixed;right:max(16px,calc(50vw - 520px));bottom:calc(76px + env(safe-area-inset-bottom));z-index:21;display:flex;gap:8px}
+.fab button{min-height:50px;padding:0 18px;border-radius:999px;border:0;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.22)}
+.fab .a{background:var(--gold);color:#3a2700}.fab .b{background:var(--red);color:#fff}
+@media(min-width:900px){.fab{bottom:24px}}
+main{padding:20px max(4vw,16px)}
+.view[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.sect{font:700 21px/1.2 Fraunces,serif;margin:24px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sect small{font:500 14px Figtree,sans-serif;color:var(--mute)}
 .meta{font-size:14px;color:var(--mute)}
-.bar{height:8px;border-radius:8px;background:var(--pine2);overflow:hidden;margin:10px 0 6px}
-.bar i{display:block;height:100%;background:var(--pine);transition:width .5s}
-.done .bar i{background:var(--gold)}
-ul.items{list-style:none;margin:10px 0;padding:0}
-ul.items li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line)}
-ul.items .t{flex:1;overflow-wrap:anywhere}
-ul.items .p{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
-li.got .t{text-decoration:line-through;color:var(--mute)}
-.tag{font-size:12px;padding:2px 8px;border-radius:20px;background:var(--gold);color:#3a2a00;white-space:nowrap}
-.tag.extra{background:var(--pine2);color:var(--ink)}
-details summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
-.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:9}
-.toast[hidden]{display:none}
-.toast button{background:none;border:0;color:var(--gold);font-weight:700;min-height:36px;cursor:pointer}
-.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.sum th{font-size:13px;color:var(--mute);font-weight:500;text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}
-.sum td{text-align:right;padding:10px;border-bottom:1px dashed var(--line);white-space:nowrap}
-.sum th:first-child,.sum td:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere;padding-left:16px}
-.sum th:last-child,.sum td:last-child{padding-right:16px}
-.sum tfoot td{font-weight:700;border:0;border-top:2px solid var(--ink);background:var(--pine2)}
-.sum .ok{color:var(--pine);font-weight:700}
-@media(max-width:600px){.sum td,.sum th{padding:8px 5px;font-size:14px}.tab{font-size:14px}}
-.sect{font-size:21px;margin:26px 0 10px}
-.legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px}.legend span{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
-.brow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0}
-.brow .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
-.track{display:flex;height:16px;border-radius:6px;background:var(--pine2);overflow:hidden}
-.track b{background:var(--pine)}.track u{background:var(--gold)}
-.brow .v{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute)}
-.todo .who{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.todo .who h3{margin:0;font:700 18px Fraunces,serif}
-.mini{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;font-size:14px;white-space:nowrap}
-.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{min-height:36px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:14px}.chip[aria-pressed=true]{background:var(--pine);color:#fff;border-color:var(--pine)}
-.who-tag{font-size:12px;color:var(--mute);white-space:nowrap}
-@media(max-width:600px){.brow{grid-template-columns:minmax(0,1fr) auto}.brow .track{grid-column:1/-1;order:3}}
-.save{font-size:13px;color:var(--mute);text-align:center;margin-top:20px}
+.empty{color:var(--mute);text-align:center;padding:24px 12px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chip{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:#fff}
+input,select,textarea{min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);width:100%}
+textarea{min-height:80px;resize:vertical}
+.btn{min-height:48px;padding:0 18px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
+.btn.g{background:var(--pine2)}.btn.o{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.w{width:100%}
+.mini{min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap}
+.mini.r{background:var(--red);border-color:var(--red);color:#fff}
+.x{min-width:40px;min-height:40px;border:0;background:none;color:var(--mute);cursor:pointer;border-radius:10px;font-size:16px}
+.x:hover{background:var(--soft);color:var(--ink)}
+.av{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;font:800 18px Fraunces,serif;flex:none}
+.pbar{height:8px;border-radius:8px;background:var(--soft);overflow:hidden;display:flex}
+.pbar b{background:var(--pine2);transition:width .5s}.pbar u{background:var(--gold)}
+.st{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.st.ok{background:var(--soft);color:var(--pine2)}.st.go{background:var(--gold2);color:light-dark(#7a5200,#f2c860)}.st.no{background:var(--red2);color:var(--red)}
+.search{position:relative;margin-bottom:10px}.search input{padding-left:40px}.search::before{content:"⌕";position:absolute;left:14px;top:10px;font-size:20px;color:var(--mute)}
 </style>
-<nav class="tabs"><div class="wrap" role="tablist">
-  <button class="tab" role="tab" id="tIdeas" aria-selected="true">🎁 Idées &amp; prix</button>
-  <button class="tab" role="tab" id="tBuy" aria-selected="false">🛍️ J'ai acheté</button>
-  <button class="tab" role="tab" id="tSum" aria-selected="false">📊 Tableau de bord</button>
-</div></nav>
+<nav class="nav" id="nav">
+  <button data-v="home" aria-current="true"><i>🏠</i>Accueil</button>
+  <button data-v="people"><i>👨‍👩‍👧</i>Personnes</button>
+  <button data-v="shop"><i>🛍️</i>Courses</button>
+  <button data-v="recap"><i>📊</i>Bilan</button>
+</nav>
+<div class="fab"><button class="a" id="fabIdea">💡 Idée</button><button class="b" id="fabBuy">🎁 Acheté</button></div>
 
 <main><div class="wrap">
-  <section class="panel" id="pIdeas">
-    <form class="card" id="fPerson">
-      <h2 style="margin-bottom:10px">Ajouter un cadeau prévu</h2>
-      <div class="row" style="margin-bottom:8px"><input id="iName" list="names" placeholder="Pour qui ? (ex. Maman, Léo…)" required autocomplete="off"><datalist id="names"></datalist></div>
-      <div class="row" style="margin-bottom:10px"><input id="iIdea" placeholder="Idée (facultatif)" autocomplete="off"><input id="iPrice" class="price" inputmode="decimal" placeholder="≈ Prix €"></div>
-      <button class="btn" style="width:100%">✓ Valider</button>
-      <p class="meta" style="margin:8px 0 0">La personne est ajoutée si elle n’existe pas encore, et le prix s’ajoute au total.</p>
-    </form>
-    <div id="ideasList"></div>
-  </section>
+<style>
+.todo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.tip{display:flex;gap:12px;align-items:center}.tip .ico{font-size:26px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.pc{cursor:pointer;text-align:left;width:100%;margin:0;display:block;font:inherit;color:inherit;transition:transform .15s}
+.pc:hover{transform:translateY(-2px)}
+.pc .top{display:flex;gap:12px;align-items:center;margin-bottom:12px}.pc h3{margin:0;font-size:19px;line-height:1.15;overflow-wrap:anywhere}
+.pc .row2{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:14px;color:var(--mute)}
+.pc.add{display:grid;place-items:center;border:2px dashed var(--line);box-shadow:none;background:transparent;min-height:140px;color:var(--mute);font-weight:700}
+</style>
+<section class="view" id="v-home">
+  <div class="card tip" id="nextStep"></div>
+  <h2 class="sect">Tes personnes <small id="homeCount"></small></h2>
+  <div class="pgrid" id="homePeople"></div>
+  <h2 class="sect">À acheter en priorité <small>les plus gros cadeaux restants</small></h2>
+  <div class="card" style="padding:6px 16px"><ul class="items" id="homeTop"></ul></div>
+</section>
 
-  <section class="panel" id="pBuy" hidden>
-    <form class="card" id="fBuy">
-      <h2 style="margin-bottom:10px">J'ai trouvé un cadeau</h2>
-      <div class="row" style="margin-bottom:8px"><select id="bPerson" aria-label="Pour qui"></select></div>
-      <div class="row" style="margin-bottom:8px"><select id="bIdea" aria-label="Quelle idée"></select></div>
-      <div class="row"><input id="bText" placeholder="Cadeau (facultatif)" autocomplete="off"><input id="bPrice" class="price" inputmode="decimal" placeholder="Prix €" required></div>
-      <button class="btn" style="width:100%;margin-top:10px">✓ Valider l’achat</button>
-    </form>
-    <div id="buyList"></div>
-  </section>
-  <section class="panel" id="pSum" hidden>
-    <div class="card"><h2 id="dHead" style="font-size:24px"></h2><p class="meta" id="dSub" style="margin:6px 0 0"></p></div>
-    <div class="card"><h2 style="font-size:19px;margin-bottom:4px">Avancement par personne</h2>
-      <div class="legend meta"><span><i style="background:var(--pine)"></i>Dépensé</span><span><i style="background:var(--gold)"></i>Reste à acheter (estimé)</span></div>
-      <div id="dBars"></div></div>
-    <h2 class="sect">Tableau récap</h2>
-    <div class="card" style="padding:6px 0 0;overflow:hidden"><div class="scroll"><table class="sum">
-      <thead><tr><th>Personne</th><th>Estimé</th><th>Dépensé</th><th>Reste</th><th>Fait</th></tr></thead>
-      <tbody id="sumBody"></tbody><tfoot id="sumFoot"></tfoot></table></div></div>
-    <h2 class="sect">Reste à faire</h2>
-    <div id="dTodo"></div>
-    <h2 class="sect">Toutes les idées</h2>
-    <div class="card"><div class="chips" id="dFilter"></div><ul class="items" id="dIdeas"></ul></div>
-  </section>
-  <form class="card" id="sync" hidden style="margin-top:20px">
-    <h2 style="margin-bottom:6px;font-size:19px">🔄 Synchronisation entre appareils</h2>
-    <div id="syncOff"><p class="meta" style="margin:0 0 10px">Choisis un code secret (au moins 6 caractères) et tape le même sur ton téléphone, ta tablette ou ton ordi : la liste sera la même partout.</p>
-      <div class="row"><input id="syncCode" placeholder="Code secret (ex. sapin-alban-2026)" autocomplete="off" autocapitalize="off" minlength="6"><button class="btn alt">Activer</button></div></div>
-    <div id="syncOn" hidden><div class="row"><span class="meta" style="flex:1">Synchronisé avec le code <b id="syncShow"></b></span><button type="button" class="ghost" id="syncNow" style="width:auto;padding:0 12px">Actualiser</button><button type="button" class="ghost" id="syncOut" style="width:auto;padding:0 12px">Changer</button></div></div>
-  </form>
-  <p class="save" id="saveState"></p>
+<section class="view" id="v-people" hidden>
+  <div class="search"><input id="pSearch" placeholder="Rechercher une personne" aria-label="Rechercher une personne"></div>
+  <div class="chips" id="pGroups"></div>
+  <div style="height:12px"></div>
+  <div class="pgrid" id="pList"></div>
+</section>
+
+<style>
+ul.items{list-style:none;margin:0;padding:0}
+ul.items li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px dashed var(--line)}
+ul.items li:first-child{border-top:0}
+ul.items .t{flex:1;overflow-wrap:anywhere}ul.items .t small{display:block;color:var(--mute);font-size:13px}
+li.got .t>span{text-decoration:line-through;color:var(--mute)}
+.who{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.grp{font:700 13px Figtree,sans-serif;color:var(--mute);margin:14px 0 2px;text-transform:none}
+.wrapb{min-width:44px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:18px;filter:grayscale(1);opacity:.55}
+.wrapb[aria-pressed=true]{filter:none;opacity:1;background:var(--red2);border-color:var(--red)}
+</style>
+<section class="view" id="v-shop" hidden>
+  <div class="search"><input id="sSearch" placeholder="Rechercher un cadeau, un magasin…" aria-label="Rechercher"></div>
+  <div class="chips" id="sMode"></div>
+  <h2 class="sect">Liste de courses <small id="sCount"></small></h2>
+  <div class="card" id="sList"></div>
+  <h2 class="sect">Achetés · emballage <small id="wCount"></small></h2>
+  <div class="card" id="wList"></div>
+</section>
+
+<style>
+.brow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0}
+.brow .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.brow .pbar{height:16px;border-radius:6px}
+.brow .v{font-size:14px;color:var(--mute)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:2px 0 8px;font-size:13px;color:var(--mute)}.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+@media(max-width:560px){.brow{grid-template-columns:minmax(0,1fr) auto}.brow .pbar{grid-column:1/-1;order:3}}
+.scroll{overflow-x:auto}
+table.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.sum th{font-size:13px;color:var(--mute);font-weight:600;text-align:right;padding:10px 8px;border-bottom:1px solid var(--line)}
+.sum td{text-align:right;padding:11px 8px;border-bottom:1px dashed var(--line);white-space:nowrap}
+.sum th:first-child,.sum td:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere;padding-left:16px}
+.sum th:last-child,.sum td:last-child{padding-right:16px}
+.sum tfoot td{font-weight:800;border:0;background:var(--soft)}
+.sum .over{color:var(--red);font-weight:700}
+@media(max-width:560px){.sum td,.sum th{padding:9px 5px;font-size:14px}.sum .hb{display:none}}
+</style>
+<section class="view" id="v-recap" hidden>
+  <div class="card"><h2 id="rHead" style="margin:0;font-size:24px;line-height:1.2"></h2><p class="meta" id="rSub" style="margin:6px 0 0"></p></div>
+  <div class="card"><h2 class="serif" style="margin:0 0 4px;font-size:19px">Avancement par personne</h2>
+    <div class="legend"><span><i style="background:var(--pine2)"></i>Dépensé</span><span><i style="background:var(--gold)"></i>Reste à acheter</span></div><div id="rBars"></div></div>
+  <h2 class="sect">Tableau récap</h2>
+  <div class="card" style="padding:4px 0 0;overflow:hidden"><div class="scroll"><table class="sum">
+    <thead><tr><th>Personne</th><th class="hb">Budget</th><th>Estimé</th><th>Dépensé</th><th>Reste</th><th>Fait</th></tr></thead>
+    <tbody id="rBody"></tbody><tfoot id="rFoot"></tfoot></table></div></div>
+  <h2 class="sect">Toutes les idées</h2>
+  <div class="card"><div class="chips" id="rFil"></div><ul class="items" id="rIdeas" style="margin-top:8px"></ul></div>
+  <button class="btn o w" id="copyList">📋 Copier la liste en texte</button>
+</section>
 </div></main>
+
+<style>
+.sh{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,25,18,.45);animation:fd .2s}
+.sh[hidden]{display:none}
+.shp{background:var(--bg);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:8px 18px calc(24px + env(safe-area-inset-bottom));animation:up .25s ease}
+@media(min-width:700px){.sh{align-items:center}.shp{border-radius:22px;max-height:88vh}}
+.shp .grab{width:44px;height:5px;border-radius:5px;background:var(--line);margin:4px auto 10px}
+.shh{display:flex;align-items:center;gap:12px;margin-bottom:12px}.shh h2{margin:0;flex:1;font-size:23px;line-height:1.15;overflow-wrap:anywhere}
+.fl{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,9em);gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px}.chk input{width:22px;min-height:22px;height:22px}
+@keyframes up{from{transform:translateY(30px);opacity:0}}@keyframes fd{from{opacity:0}}
+.toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;display:flex;gap:12px;align-items:center;z-index:60;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast[hidden]{display:none}.toast button{background:none;border:0;color:var(--gold);font-weight:800;min-height:36px;cursor:pointer}
+</style>
+<div class="sh" id="sh" hidden><div class="shp" role="dialog" aria-modal="true" id="shp"></div></div>
 <div class="toast" id="toast" hidden><span id="toastMsg"></span><button id="undo">Annuler</button></div>
+<datalist id="names"></datalist><datalist id="shops"></datalist>
 
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const eur=n=>(Math.round(n*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:0,maximumFractionDigits:2})+' €';
-const num=v=>{const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(n)&&n>=0?n:NaN};
+const eur=n=>(Math.round((+n||0)*100)/100).toLocaleString('fr-FR',{maximumFractionDigits:2})+' €';
+const num=v=>{const n=parseFloat(String(v??'').replace(/[\s€]/g,'').replace(',','.'));return isFinite(n)&&n>=0?n:NaN};
 const uid=()=>Math.random().toString(36).slice(2,10);
-let S={people:[]};let last=null;let dbDoc=null;let tab='ideas';
-const KEY='noel-cadeaux-v1';
-try{const raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)}catch(e){}
-if(!Array.isArray(S.people))S={people:[]};
+const COLORS=['#d63a3f','#0e7a52','#e09b12','#2f6fb3','#a2477c','#d0632a','#3f8f8a','#7a5cc2'];
+const GROUPS=['Famille','Amis','Travail','Autre'];
+const KEY='noel-cadeaux-v1',CK='noel-cadeaux-code';
+let S={people:[],budget:0};let view='home',pGroup='Tous',sMode='open',rFil='open',sheet=null,last=null,dbDoc=null,saveT=null,code='',dirty=false,lastAt='';
 
-function stats(p){
-  const est=p.ideas.reduce((a,i)=>a+(+i.price||0),0);
-  const left=p.ideas.filter(i=>!i.bought).reduce((a,i)=>a+(+i.price||0),0);
-  const spent=p.bought.reduce((a,b)=>a+(+b.price||0),0);
-  return{est,left,spent,pct:est>0?left/est:(p.ideas.length?0:0),n:p.ideas.length,nLeft:p.ideas.filter(i=>!i.bought).length};
-}
-function totals(){
-  let est=0,left=0,spent=0;
-  for(const p of S.people){const s=stats(p);est+=s.est;left+=s.left;spent+=s.spent}
-  return{est,left,spent,pct:est>0?left/est:0};
-}
-let saveT=null;
+function norm(d){const o={people:Array.isArray(d&&d.people)?d.people:[],budget:+(d&&d.budget)||0};
+  o.people.forEach((p,i)=>{p.id=p.id||uid();p.name=p.name||'Sans nom';p.ideas=Array.isArray(p.ideas)?p.ideas:[];p.bought=Array.isArray(p.bought)?p.bought:[];if(p.color==null)p.color=i%COLORS.length;p.group=p.group||'Famille';p.budget=+p.budget||0});return o}
+try{const raw=localStorage.getItem(KEY);if(raw)S=norm(JSON.parse(raw))}catch(e){}
+try{code=localStorage.getItem(CK)||''}catch(e){}
+const P=id=>S.people.find(p=>p.id===id);
+const col=p=>COLORS[(+p.color||0)%COLORS.length];
+const ini=n=>(n.trim()[0]||'?').toUpperCase();
+
+function stats(p){const est=p.ideas.reduce((a,i)=>a+(+i.price||0),0),left=p.ideas.filter(i=>!i.bought).reduce((a,i)=>a+(+i.price||0),0),spent=p.bought.reduce((a,b)=>a+(+b.price||0),0);
+  const nLeft=p.ideas.filter(i=>!i.bought).length;return{est,left,spent,pct:est>0?left/est:0,n:p.ideas.length,nLeft,nGot:p.bought.length,nWrap:p.bought.filter(b=>b.wrapped).length,done:p.ideas.length>0&&nLeft===0||(!p.ideas.length&&p.bought.length>0)}}
+function totals(){let est=0,left=0,spent=0,n=0,nGot=0,nWrap=0,bud=0;for(const p of S.people){const s=stats(p);est+=s.est;left+=s.left;spent+=s.spent;n+=s.nLeft;nGot+=s.nGot;nWrap+=s.nWrap;bud+=p.budget}
+  return{est,left,spent,nLeft:n,nGot,nWrap,bud:S.budget||(S.people.length&&S.people.every(p=>p.budget)?bud:0),pct:est>0?left/est:0}}
+function status(p,s){return s.done?'<span class="st ok">Terminé ✓</span>':!s.n&&!s.nGot?'<span class="st no">À trouver</span>':'<span class="st go">En cours</span>'}
+
+/* ---------- sauvegarde ---------- */
 function commit(){
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-  render();
-  clearTimeout(saveT);
-  if(!dbDoc&&code){dirty=true;$('saveState').textContent='Synchronisation…';saveT=setTimeout(push,700)}
-  if(dbDoc){$('saveState').textContent='Enregistrement…';saveT=setTimeout(async()=>{try{await dbDoc.set({people:S.people,at:Date.now()});$('saveState').textContent='Enregistré dans ton compte ✓'}catch(e){$('saveState').textContent='Enregistré sur cet appareil seulement'}},600)}
+  render();clearTimeout(saveT);
+  const data={people:S.people,budget:S.budget};
+  if(dbDoc){$('saveState').textContent='Enregistrement…';saveT=setTimeout(async()=>{try{await dbDoc.set({...data,at:Date.now()});$('saveState').textContent='☁️ Enregistré dans ton compte'}catch(e){$('saveState').textContent='Enregistré sur cet appareil'}},600)}
+  else if(code){dirty=true;$('saveState').textContent='☁️ Synchronisation…';saveT=setTimeout(push,700)}
 }
-function snapshot(msg){last=JSON.stringify(S);$('toastMsg').textContent=msg;$('toast').hidden=false;clearTimeout(snapshot.t);snapshot.t=setTimeout(()=>$('toast').hidden=true,5000)}
-$('undo').onclick=()=>{if(last){S=JSON.parse(last);last=null;$('toast').hidden=true;commit()}};
+function snap(msg){last=JSON.stringify(S);$('toastMsg').textContent=msg;$('toast').hidden=false;clearTimeout(snap.t);snap.t=setTimeout(()=>$('toast').hidden=true,5000)}
+$('undo').onclick=()=>{if(last){S=norm(JSON.parse(last));last=null;$('toast').hidden=true;commit()}};
 
-function renderTop(){
-  const t=totals();const pct=Math.round(t.pct*100);
-  $('pct').textContent=(t.est?pct:0)+' %';
-  $('arc').setAttribute('stroke-dashoffset',(326.7*(1-(t.est?t.pct:0))).toFixed(1));
-  $('kEst').textContent=eur(t.est);$('kSpent').textContent=eur(t.spent);
-  $('kLeft').textContent=eur(t.left);$('kFinal').textContent=eur(t.spent+t.left);
-  const n=S.people.length;
-  $('sub').textContent=n?`${n} personne${n>1?'s':''} sur ta liste · ${t.est?100-pct:0} % déjà fait`:'Ajoute les personnes et tes idées, puis note ce que tu achètes.';
+/* ---------- en-tête ---------- */
+function daysToXmas(){const n=new Date(),y=n.getMonth()===11&&n.getDate()>25?n.getFullYear()+1:n.getFullYear();const t=new Date(y,11,25);const d=Math.ceil((t-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);return d}
+function renderTop(){const t=totals(),d=daysToXmas();
+  $('cd').textContent=d===0?'🎄 Joyeux Noël !':`🎄 J-${d}`;
+  $('pct').textContent=Math.round(t.pct*100)+' %';$('arc').setAttribute('stroke-dashoffset',(326.7*(1-t.pct)).toFixed(1));
+  $('kEst').textContent=eur(t.est);$('kSpent').textContent=eur(t.spent);$('kLeft').textContent=eur(t.left);
+  $('kBud').textContent=t.bud?`sur ${eur(t.bud)} de budget${t.spent+t.left>t.bud?' ⚠️':''}`:'';
+  const tot=t.nGot+t.nLeft;$('kCount').textContent=`${t.nGot} / ${tot}`;$('kWrap').textContent=t.nGot?`${t.nWrap} emballé${t.nWrap>1?'s':''}`:'achetés';
+  $('names').innerHTML=S.people.map(p=>`<option value="${esc(p.name)}">`).join('');
+  const shops=[...new Set(S.people.flatMap(p=>[...p.ideas.map(i=>i.where),...p.bought.map(b=>b.where)]).filter(Boolean))];
+  $('shops').innerHTML=shops.map(s=>`<option value="${esc(s)}">`).join('');
 }
-function personHead(p,s){
-  const done=s.n>0&&s.nLeft===0;
-  return `<div class="phead"><h2>${esc(p.name)}${done?' <span class="tag">Terminé ✓</span>':''}</h2>
-  <span class="meta">${s.n?Math.round(s.pct*100)+' % reste à faire':'Pas encore d’idée'}</span></div>
-  <div class="bar" role="progressbar" aria-valuenow="${Math.round((1-s.pct)*100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${s.n?Math.round((1-s.pct)*100):0}%"></i></div>
-  <div class="meta">Estimé ${eur(s.est)} · Dépensé ${eur(s.spent)} · Reste ${eur(s.left)}</div>`;
+/* ---------- cartes personnes ---------- */
+function pCard(p){const s=stats(p),tot=s.spent+s.left||1;const lim=p.budget?` · budget ${eur(p.budget)}`:'';
+  return `<button class="card pc" data-open="${p.id}"><div class="top"><div class="av" style="background:${col(p)}">${esc(ini(p.name))}</div><div style="flex:1"><h3>${esc(p.name)}</h3><div class="meta">${esc(p.group)}${lim}</div></div>${status(p,s)}</div>
+  <div class="pbar"><b style="width:${s.spent/tot*100}%"></b><u style="width:${s.left/tot*100}%"></u></div>
+  <div class="row2"><span>${s.nGot} acheté${s.nGot>1?'s':''} · ${s.nLeft} à trouver</span><span class="num">${eur(s.spent)} / ${eur(s.spent+s.left)}</span></div></button>`}
+function itemIdea(p,i,showWho){return `<li><span class="t"><span>${i.text?esc(i.text):'<em>Idée à trouver</em>'}</span>${showWho?`<small><span class="who"><span class="dot" style="background:${col(p)}"></span>${esc(p.name)}</span>${i.where?' · '+esc(i.where):''}</small>`:i.where?`<small>📍 ${esc(i.where)}</small>`:''}</span><span class="p">≈ ${eur(i.price)}</span><button class="mini r" data-buy="${p.id}|${i.id}">Acheté</button></li>`}
+
+function renderHome(){
+  const t=totals(),ppl=S.people.map(p=>({p,s:stats(p)}));
+  const none=ppl.filter(x=>!x.s.n&&!x.s.nGot),toWrap=t.nGot-t.nWrap;
+  let ico='🎅',msg='Commence par ajouter les personnes à qui tu offres un cadeau.',act='<button class="btn g" data-act="addPerson">Ajouter</button>';
+  if(S.people.length){if(none.length){ico='💡';msg=`Il te manque une idée pour <b>${esc(none[0].p.name)}</b>${none.length>1?` et ${none.length-1} autre${none.length>2?'s':''}`:''}.`;act=`<button class="btn g" data-idea="${none[0].p.id}">Ajouter une idée</button>`}
+    else if(t.nLeft){ico='🛍️';msg=`Encore <b>${t.nLeft} cadeau${t.nLeft>1?'x':''}</b> à acheter, environ <b>${eur(t.left)}</b>.`;act='<button class="btn g" data-go="shop">Liste de courses</button>'}
+    else if(toWrap){ico='🎀';msg=`Tout est acheté ! Il reste <b>${toWrap} cadeau${toWrap>1?'x':''}</b> à emballer.`;act='<button class="btn g" data-go="shop">Emballer</button>'}
+    else {ico='🎉';msg='Tout est acheté et emballé. Joyeux Noël !';act=''}}
+  $('nextStep').innerHTML=`<span class="ico">${ico}</span><div style="flex:1">${msg}</div>${act}`;
+  $('homeCount').textContent=S.people.length?`${ppl.filter(x=>x.s.done).length} terminée${ppl.filter(x=>x.s.done).length>1?'s':''} sur ${S.people.length}`:'';
+  $('homePeople').innerHTML=ppl.sort((a,b)=>(a.s.done-b.s.done)||b.s.left-a.s.left).map(x=>pCard(x.p)).join('')+'<button class="card pc add" data-act="addPerson">＋ Ajouter une personne</button>';
+  const top=S.people.flatMap(p=>p.ideas.filter(i=>!i.bought).map(i=>({p,i}))).sort((a,b)=>(+b.i.price||0)-(+a.i.price||0)).slice(0,5);
+  $('homeTop').innerHTML=top.length?top.map(x=>itemIdea(x.p,x.i,true)).join(''):'<li><span class="t meta">Rien à acheter pour l’instant</span></li>';
 }
-function renderIdeas(){
-  if(!S.people.length){$('ideasList').innerHTML='<div class="card empty">Ta liste est vide. Commence par ajouter une personne ci-dessus.</div>';return}
-  $('ideasList').innerHTML=S.people.map(p=>{const s=stats(p);return `<article class="card ${s.n&&!s.nLeft?'done':''}" data-p="${p.id}">
-    ${personHead(p,s)}
-    <ul class="items">${p.ideas.map(i=>`<li class="${i.bought?'got':''}"><span class="t">${i.text?esc(i.text):'<em>Idée à trouver</em>'}</span>${i.bought?'<span class="tag">Acheté</span>':''}<span class="p">${eur(+i.price||0)}</span><button class="ghost" data-act="delIdea" data-i="${i.id}" aria-label="Supprimer l'idée">✕</button></li>`).join('')}</ul>
-    <form class="row" data-act="addIdea"><input name="t" placeholder="Idée (facultatif)" autocomplete="off"><input name="p" class="price" inputmode="decimal" placeholder="≈ Prix €" required><button class="btn alt">Valider</button></form>
-    <details><summary>Options</summary><div class="row" style="margin-top:8px"><input name="rn" value="${esc(p.name)}" aria-label="Renommer"><button class="ghost" data-act="rename" style="width:auto;padding:0 12px">Renommer</button><button class="ghost" data-act="delPerson" style="width:auto;padding:0 12px;color:var(--red)">Supprimer la personne</button></div></details>
-  </article>`}).join('');
+function renderPeople(){
+  const q=$('pSearch').value.trim().toLowerCase();const gs=['Tous',...GROUPS.filter(g=>S.people.some(p=>p.group===g))];if(!gs.includes(pGroup))pGroup='Tous';
+  $('pGroups').innerHTML=gs.map(g=>`<button class="chip" data-grp="${g}" aria-pressed="${g===pGroup}">${g} (${g==='Tous'?S.people.length:S.people.filter(p=>p.group===g).length})</button>`).join('');
+  const list=S.people.filter(p=>(pGroup==='Tous'||p.group===pGroup)&&(!q||p.name.toLowerCase().includes(q)));
+  $('pList').innerHTML=list.map(pCard).join('')+'<button class="card pc add" data-act="addPerson">＋ Ajouter une personne</button>';
 }
-function renderBuy(){
-  const sel=$('bPerson');const cur=sel.value;
-  sel.innerHTML=S.people.length?S.people.map(p=>`<option value="${p.id}">Pour : ${esc(p.name)}</option>`).join(''):'<option value="">Ajoute d’abord une personne</option>';
-  if(S.people.some(p=>p.id===cur))sel.value=cur;
-  fillIdeas();
-  const any=S.people.some(p=>p.bought.length);
-  $('buyList').innerHTML=!any?'<div class="card empty">Aucun achat pour l’instant. Quand tu trouves un cadeau en boutique, note-le ici avec son prix.</div>':
-  S.people.filter(p=>p.bought.length).map(p=>{const s=stats(p);return `<article class="card ${s.n&&!s.nLeft?'done':''}" data-p="${p.id}">${personHead(p,s)}
-    <ul class="items">${p.bought.map(b=>{const idea=p.ideas.find(i=>i.id===b.idea);return `<li><span class="t">${b.text?esc(b.text):'<em>Cadeau</em>'}</span>${idea?`<span class="tag">prévu ${eur(+idea.price||0)}</span>`:'<span class="tag extra">en plus</span>'}<span class="p"><b>${eur(+b.price||0)}</b></span><button class="ghost" data-act="delBuy" data-i="${b.id}" aria-label="Retirer l'achat">✕</button></li>`}).join('')}</ul></article>`}).join('');
+function renderShop(){
+  const q=$('sSearch').value.trim().toLowerCase(),m=p=>x=>!q||[x.text,x.where,p.name].some(v=>String(v||'').toLowerCase().includes(q));
+  $('sMode').innerHTML=[['open','Par personne'],['where','Par magasin'],['price','Par prix']].map(([k,l])=>`<button class="chip" data-smode="${k}" aria-pressed="${sMode===k}">${l}</button>`).join('');
+  const all=S.people.flatMap(p=>p.ideas.filter(i=>!i.bought).filter(m(p)).map(i=>({p,i})));
+  $('sCount').textContent=`${all.length} à acheter · ${eur(all.reduce((a,x)=>a+(+x.i.price||0),0))}`;
+  let html='';
+  if(!all.length)html='<p class="empty">Rien à acheter. Ajoute des idées avec le bouton 💡</p>';
+  else if(sMode==='price')html='<ul class="items">'+all.sort((a,b)=>(+b.i.price||0)-(+a.i.price||0)).map(x=>itemIdea(x.p,x.i,true)).join('')+'</ul>';
+  else{const key=x=>sMode==='where'?(x.i.where||'Magasin non précisé'):x.p.id;const g=new Map();all.forEach(x=>{const k=key(x);if(!g.has(k))g.set(k,[]);g.get(k).push(x)});
+    html=[...g].map(([k,xs])=>`<div class="grp">${sMode==='where'?'📍 '+esc(k):`<span class="who"><span class="dot" style="background:${col(xs[0].p)}"></span><b style="color:var(--ink)">${esc(xs[0].p.name)}</b></span>`}</div><ul class="items">${xs.map(x=>itemIdea(x.p,x.i,sMode==='where')).join('')}</ul>`).join('')}
+  $('sList').innerHTML=html;
+  const got=S.people.flatMap(p=>p.bought.filter(m(p)).map(b=>({p,b}))).sort((a,b)=>(!!a.b.wrapped-!!b.b.wrapped));
+  const nw=got.filter(x=>!x.b.wrapped).length;$('wCount').textContent=got.length?`${nw} à emballer`:'';
+  $('wList').innerHTML=got.length?'<ul class="items">'+got.map(({p,b})=>`<li class="${b.wrapped?'got':''}"><button class="wrapb" data-wrap="${p.id}|${b.id}" aria-pressed="${!!b.wrapped}" aria-label="Emballé">🎀</button><span class="t"><span>${b.text?esc(b.text):'<em>Cadeau</em>'}</span><small><span class="who"><span class="dot" style="background:${col(p)}"></span>${esc(p.name)}</span>${b.where?' · '+esc(b.where):''}</small></span><span class="p">${eur(b.price)}</span></li>`).join('')+'</ul>':'<p class="empty">Aucun achat pour l’instant</p>';
 }
-function fillIdeas(){
-  const p=S.people.find(x=>x.id===$('bPerson').value);const s=$('bIdea');const cur=s.value;
-  const open=p?p.ideas.filter(i=>!i.bought):[];
-  s.innerHTML=open.map(i=>`<option value="${i.id}">Idée : ${esc(i.text||'à trouver')} (≈ ${eur(+i.price||0)})</option>`).join('')+'<option value="">Autre cadeau (hors liste)</option>';
-  if(cur&&[...s.options].some(o=>o.value===cur))s.value=cur;else s.selectedIndex=0;
-  prefill();
-}
-function prefill(){
-  const p=S.people.find(x=>x.id===$('bPerson').value);const i=p&&p.ideas.find(x=>x.id===$('bIdea').value);
-  if(i){$('bText').value=i.text;$('bPrice').placeholder='≈ '+(+i.price||0)+' €'}else{$('bPrice').placeholder='Prix €'}
-}
-let dFil='open';
-function renderDash(){
-  const t=totals();const ppl=S.people.map(p=>({p,s:stats(p)}));
-  const done=ppl.filter(x=>x.s.n&&!x.s.nLeft).length, noIdea=ppl.filter(x=>!x.s.n).length;
-  const openN=ppl.reduce((a,x)=>a+x.s.nLeft,0);
-  $('dHead').textContent=!S.people.length?'Ton tableau de bord se remplira dès ta première personne':t.est&&!t.left?'Tout est acheté, bravo !':`${t.est?Math.round((1-t.pct)*100):0} % fait · encore ${eur(t.left)} à acheter`;
-  $('dSub').textContent=S.people.length?`${done} personne${done>1?'s':''} terminée${done>1?'s':''} sur ${S.people.length} · ${openN} cadeau${openN>1?'x':''} à trouver · ${eur(t.spent)} déjà dépensé${noIdea?` · ${noIdea} sans idée`:''}`:'';
+function renderRecap(){
+  const t=totals(),ppl=S.people.map(p=>({p,s:stats(p)}));const done=ppl.filter(x=>x.s.done).length;
+  $('rHead').textContent=!S.people.length?'Ton bilan apparaîtra ici':t.est&&!t.left?'Tout est acheté, bravo ! 🎉':`${t.est?Math.round((1-t.pct)*100):0} % fait · encore ${eur(t.left)} à acheter`;
+  $('rSub').textContent=S.people.length?`${done} personne${done>1?'s':''} terminée${done>1?'s':''} sur ${S.people.length} · ${eur(t.spent)} dépensé${t.bud?` · budget ${eur(t.bud)} (${t.spent+t.left>t.bud?'dépassé de '+eur(t.spent+t.left-t.bud):'reste '+eur(t.bud-t.spent-t.left)})`:''}`:'';
   const max=Math.max(1,...ppl.map(x=>x.s.spent+x.s.left));
-  $('dBars').innerHTML=ppl.length?ppl.slice().sort((a,b)=>b.s.left-a.s.left).map(({p,s})=>`<div class="brow"><span class="n">${esc(p.name)}</span><div class="track" title="Dépensé ${eur(s.spent)} · reste ${eur(s.left)}"><b style="width:${s.spent/max*100}%"></b><u style="width:${s.left/max*100}%"></u></div><span class="v">${s.n&&!s.nLeft?'✓ '+eur(s.spent):eur(s.spent)+' / '+eur(s.spent+s.left)}</span></div>`).join(''):'<p class="empty">Aucune donnée</p>';
-  const todo=ppl.filter(x=>x.s.nLeft||!x.s.n).sort((a,b)=>b.s.left-a.s.left);
-  $('dTodo').innerHTML=!S.people.length?'<div class="card empty">Rien pour l’instant.</div>':!todo.length?'<div class="card empty">Plus rien à acheter 🎉</div>':todo.map(({p,s})=>`<div class="card todo"><div class="who"><h3>${esc(p.name)}</h3><span class="meta">${s.n?`reste ${eur(s.left)}`:'aucune idée'}</span></div>
-    <ul class="items">${s.n?p.ideas.filter(i=>!i.bought).map(i=>`<li><span class="t">${i.text?esc(i.text):'<em>Idée à trouver</em>'}</span><span class="p">≈ ${eur(+i.price||0)}</span><button class="mini" data-go="${p.id}|${i.id}">J’ai acheté</button></li>`).join(''):`<li><span class="t meta">Pas encore d’idée</span><button class="mini" data-add="${esc(p.name)}">Ajouter une idée</button></li>`}</ul></div>`).join('');
+  $('rBars').innerHTML=ppl.length?ppl.slice().sort((a,b)=>b.s.left-a.s.left).map(({p,s})=>`<div class="brow"><span class="n">${esc(p.name)}</span><div class="pbar"><b style="width:${s.spent/max*100}%"></b><u style="width:${s.left/max*100}%"></u></div><span class="v num">${eur(s.spent)} / ${eur(s.spent+s.left)}</span></div>`).join(''):'<p class="empty">Aucune donnée</p>';
+  const pc=s=>s.done?'✓':s.n?Math.round((1-s.pct)*100)+' %':'–';
+  $('rBody').innerHTML=ppl.length?ppl.map(({p,s})=>`<tr><td><span class="who" style="color:var(--ink)"><span class="dot" style="background:${col(p)}"></span>${esc(p.name)}</span></td><td class="hb">${p.budget?eur(p.budget):'–'}</td><td>${eur(s.est)}</td><td class="${p.budget&&s.spent+s.left>p.budget?'over':''}">${eur(s.spent)}</td><td>${eur(s.left)}</td><td>${pc(s)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Aucune personne</td></tr>';
+  $('rFoot').innerHTML=ppl.length?`<tr><td>Total</td><td class="hb">${t.bud?eur(t.bud):'–'}</td><td>${eur(t.est)}</td><td>${eur(t.spent)}</td><td>${eur(t.left)}</td><td>${t.est?Math.round((1-t.pct)*100)+' %':'–'}</td></tr>`:'';
   const all=S.people.flatMap(p=>p.ideas.map(i=>({p,i})));
-  const shown=all.filter(x=>dFil==='all'||(dFil==='open'?!x.i.bought:x.i.bought));
-  $('dFilter').innerHTML=[['open','À acheter',all.filter(x=>!x.i.bought).length],['done','Achetées',all.filter(x=>x.i.bought).length],['all','Toutes',all.length]].map(([k,l,n])=>`<button class="chip" data-fil="${k}" aria-pressed="${dFil===k}">${l} (${n})</button>`).join('');
-  $('dIdeas').innerHTML=shown.length?shown.sort((a,b)=>(+b.i.price||0)-(+a.i.price||0)).map(({p,i})=>{const got=p.bought.find(b=>b.idea===i.id);return `<li class="${i.bought?'got':''}"><span class="t">${i.text?esc(i.text):'<em>Idée à trouver</em>'} <span class="who-tag">· ${esc(p.name)}</span></span><span class="p">${got?eur(+got.price||0):'≈ '+eur(+i.price||0)}</span></li>`}).join(''):'<li><span class="t meta">Aucune idée dans cette catégorie</span></li>';
+  $('rFil').innerHTML=[['open','À acheter',all.filter(x=>!x.i.bought).length],['done','Achetées',all.filter(x=>x.i.bought).length],['all','Toutes',all.length]].map(([k,l,n])=>`<button class="chip" data-rfil="${k}" aria-pressed="${rFil===k}">${l} (${n})</button>`).join('');
+  const sh=all.filter(x=>rFil==='all'||(rFil==='open'?!x.i.bought:x.i.bought)).sort((a,b)=>(+b.i.price||0)-(+a.i.price||0));
+  $('rIdeas').innerHTML=sh.length?sh.map(({p,i})=>{const g=p.bought.find(b=>b.idea===i.id);return `<li class="${i.bought?'got':''}"><span class="t"><span>${i.text?esc(i.text):'<em>Idée à trouver</em>'}</span><small><span class="who"><span class="dot" style="background:${col(p)}"></span>${esc(p.name)}</span></small></span><span class="p">${g?eur(g.price):'≈ '+eur(i.price)}</span></li>`}).join(''):'<li><span class="t meta">Aucune idée ici</span></li>';
 }
-document.addEventListener('click',e=>{
-  const f=e.target.closest('[data-fil]');if(f){dFil=f.dataset.fil;renderDash();return}
-  const g=e.target.closest('[data-go]');if(g){const [pid,iid]=g.dataset.go.split('|');setTab('buy');$('bPerson').value=pid;$('bText').value='';fillIdeas();$('bIdea').value=iid;prefill();$('bPrice').focus();scrollTo({top:$('fBuy').offsetTop-80,behavior:'smooth'});return}
-  const a=e.target.closest('[data-add]');if(a){setTab('ideas');$('iName').value=a.dataset.add;$('iIdea').focus();scrollTo({top:$('fPerson').offsetTop-80,behavior:'smooth'})}
-});
-function renderSum(){renderDash();
-  const pc=s=>s.n?Math.round((1-s.pct)*100)+' %':'–';
-  $('sumBody').innerHTML=S.people.length?S.people.map(p=>{const s=stats(p);const done=s.n&&!s.nLeft;return `<tr><td>${esc(p.name)}</td><td>${eur(s.est)}</td><td>${eur(s.spent)}</td><td>${eur(s.left)}</td><td class="${done?'ok':''}">${done?'✓':pc(s)}</td></tr>`}).join(''):'<tr><td colspan="5" class="empty" style="text-align:center">Aucune personne pour l’instant</td></tr>';
-  const t=totals();
-  $('sumFoot').innerHTML=S.people.length?`<tr><td>Total</td><td>${eur(t.est)}</td><td>${eur(t.spent)}</td><td>${eur(t.left)}</td><td>${t.est?Math.round((1-t.pct)*100)+' %':'–'}</td></tr>`:'';
+function render(){renderTop();renderHome();renderPeople();renderShop();renderRecap();if(sheet&&sheet.re)sheet.re()}
+
+/* ---------- navigation ---------- */
+function go(v){view=v;for(const b of $('nav').children)b.setAttribute('aria-current',b.dataset.v===v);for(const n of ['home','people','shop','recap'])$('v-'+n).hidden=n!==v;scrollTo({top:0})}
+$('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)};
+$('pSearch').oninput=renderPeople;$('sSearch').oninput=renderShop;
+
+/* ---------- feuilles (fenêtres) ---------- */
+function openSh(html,re,focus){sheet={re};$('shp').innerHTML='<div class="grab"></div>'+html;$('sh').hidden=false;document.body.style.overflow='hidden';const f=focus&&$('shp').querySelector(focus);f&&setTimeout(()=>f.focus(),60)}
+function closeSh(){sheet=null;$('sh').hidden=true;$('shp').innerHTML='';document.body.style.overflow=''}
+$('sh').onclick=e=>{if(e.target===$('sh')||e.target.closest('[data-close]'))closeSh()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet)closeSh()});
+const head=(t,extra='')=>`<div class="shh">${extra}<h2>${t}</h2><button class="x" data-close aria-label="Fermer">✕</button></div>`;
+const findOrAdd=n=>{let p=S.people.find(x=>x.name.toLowerCase()===n.toLowerCase());if(!p){p={id:uid(),name:n,group:'Famille',budget:0,color:S.people.length%COLORS.length,ideas:[],bought:[]};S.people.push(p)}return p};
+
+function personForm(p){
+  openSh(head(p?'Modifier la personne':'Nouvelle personne')+`<form id="fp"><label class="fl" for="fpN">Prénom ou nom</label><input id="fpN" required value="${p?esc(p.name):''}" autocomplete="off">
+    <label class="fl">Groupe</label><div class="chips" id="fpG">${GROUPS.map(g=>`<button type="button" class="chip" data-g="${g}" aria-pressed="${(p?p.group:'Famille')===g}">${g}</button>`).join('')}</div>
+    <label class="fl" for="fpB">Budget pour cette personne (facultatif)</label><input id="fpB" inputmode="decimal" placeholder="ex. 50" value="${p&&p.budget?p.budget:''}">
+    <label class="fl">Couleur</label><div class="row" id="fpC">${COLORS.map((c,i)=>`<button type="button" class="av" data-c="${i}" style="background:${c};border:3px solid ${(p?+p.color:S.people.length%COLORS.length)===i?'var(--ink)':'transparent'};cursor:pointer;width:40px;height:40px" aria-label="Couleur ${i+1}"></button>`).join('')}</div>
+    <div class="row" style="margin-top:18px"><button class="btn g" style="flex:1">${p?'Enregistrer':'Ajouter'}</button>${p?'<button type="button" class="btn o" id="fpDel" style="color:var(--red)">Supprimer</button>':''}</div></form>`,null,'#fpN');
+  let g=p?p.group:'Famille',c=p?+p.color:S.people.length%COLORS.length;
+  $('fpG').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;g=b.dataset.g;for(const x of $('fpG').children)x.setAttribute('aria-pressed',x===b)};
+  $('fpC').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;c=+b.dataset.c;for(const x of $('fpC').children)x.style.borderColor=x===b?'var(--ink)':'transparent'};
+  $('fp').onsubmit=e=>{e.preventDefault();const n=$('fpN').value.trim();if(!n)return;const b=num($('fpB').value);
+    if(p){p.name=n;p.group=g;p.color=c;p.budget=isNaN(b)?0:b;commit();personSheet(p.id)}else{const np={id:uid(),name:n,group:g,color:c,budget:isNaN(b)?0:b,ideas:[],bought:[]};S.people.push(np);commit();snap(`${n} ajouté·e`);personSheet(np.id)}};
+  if(p)$('fpDel').onclick=()=>{snap(`${p.name} supprimé·e`);S.people=S.people.filter(x=>x!==p);commit();closeSh()};
 }
-function render(){renderSum();$('names').innerHTML=S.people.map(p=>`<option value="${esc(p.name)}">`).join('');renderTop();renderIdeas();renderBuy()}
+function personSheet(id){
+  const draw=()=>{const p=P(id);if(!p){closeSh();return}const s=stats(p),tot=s.spent+s.left||1;
+    const bud=p.budget?`<p class="meta" style="margin:6px 0 0">Budget ${eur(p.budget)} · ${s.spent+s.left>p.budget?`<b style="color:var(--red)">dépassé de ${eur(s.spent+s.left-p.budget)}</b>`:`reste ${eur(p.budget-s.spent-s.left)}`}</p>`:'';
+    $('shp').innerHTML='<div class="grab"></div>'+head(esc(p.name),`<div class="av" style="background:${col(p)}">${esc(ini(p.name))}</div>`)+
+    `<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><span class="meta">${esc(p.group)}</span>${status(p,s)}</div>
+      <div class="pbar" style="margin:10px 0 6px"><b style="width:${s.spent/tot*100}%"></b><u style="width:${s.left/tot*100}%"></u></div>
+      <div class="meta">Estimé ${eur(s.est)} · Dépensé <b style="color:var(--ink)">${eur(s.spent)}</b> · Reste ${eur(s.left)}</div>${bud}</div>
+    <h3 class="sect" style="margin-top:6px">💡 Idées</h3>
+    <ul class="items">${p.ideas.length?p.ideas.map(i=>`<li class="${i.bought?'got':''}"><span class="t"><span>${i.text?esc(i.text):'<em>Idée à trouver</em>'}</span>${i.where?`<small>📍 ${esc(i.where)}</small>`:''}</span><span class="p">≈ ${eur(i.price)}</span>${i.bought?'<span class="st ok">Acheté</span>':`<button class="mini r" data-buy="${p.id}|${i.id}">Acheté</button>`}<button class="x" data-delidea="${i.id}" aria-label="Supprimer l'idée">✕</button></li>`).join(''):'<li><span class="t meta">Pas encore d’idée</span></li>'}</ul>
+    <form id="fi" class="card" style="margin-top:10px;box-shadow:none"><div class="two"><input id="fiT" placeholder="Nouvelle idée (facultatif)" autocomplete="off"><input id="fiP" inputmode="decimal" placeholder="≈ Prix €" required></div>
+      <div class="two" style="margin-top:8px"><input id="fiW" list="shops" placeholder="Où l’acheter ? (facultatif)" autocomplete="off"><button class="btn g">＋ Ajouter</button></div></form>
+    <h3 class="sect">🎁 Achetés</h3>
+    <ul class="items">${p.bought.length?p.bought.map(b=>`<li><button class="wrapb" data-wrap="${p.id}|${b.id}" aria-pressed="${!!b.wrapped}" aria-label="Emballé">🎀</button><span class="t"><span>${b.text?esc(b.text):'<em>Cadeau</em>'}</span><small>${b.idea?'idée de la liste':'en plus'}${b.where?' · '+esc(b.where):''}</small></span><span class="p"><b>${eur(b.price)}</b></span><button class="x" data-delbuy="${b.id}" aria-label="Retirer l'achat">✕</button></li>`).join(''):'<li><span class="t meta">Rien d’acheté pour l’instant</span></li>'}</ul>
+    <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" data-buyfor="${p.id}">🎁 J’ai acheté un cadeau</button><button class="btn o" data-edit="${p.id}">Modifier</button></div>`;
+    $('fi').onsubmit=e=>{e.preventDefault();const pr=num($('fiP').value);if(isNaN(pr)){$('fiP').focus();return}p.ideas.push({id:uid(),text:$('fiT').value.trim(),price:pr,where:$('fiW').value.trim(),bought:false});commit();snap(`Idée ajoutée pour ${p.name}`);$('fiT').focus()};
+  };
+  openSh('',null);sheet.re=draw;sheet.pid=id;draw();
+}
+function ideaSheet(pid){const p=pid&&P(pid);
+  openSh(head('💡 Nouvelle idée')+`<form id="fq"><label class="fl" for="fqN">Pour qui ?</label><input id="fqN" list="names" required autocomplete="off" placeholder="Prénom (nouvelle personne ajoutée automatiquement)" value="${p?esc(p.name):''}">
+    <label class="fl" for="fqT">Idée (facultatif)</label><input id="fqT" autocomplete="off" placeholder="ex. Pull en laine">
+    <div class="two"><div><label class="fl" for="fqW">Où l’acheter ?</label><input id="fqW" list="shops" autocomplete="off" placeholder="facultatif"></div><div><label class="fl" for="fqP">Prix estimé</label><input id="fqP" inputmode="decimal" placeholder="€" required></div></div>
+    <button class="btn g w" style="margin-top:18px">✓ Valider</button></form>`,null,p?'#fqT':'#fqN');
+  $('fq').onsubmit=e=>{e.preventDefault();const n=$('fqN').value.trim(),pr=num($('fqP').value);if(!n)return;if(isNaN(pr)){$('fqP').focus();return}
+    const q=findOrAdd(n);q.ideas.push({id:uid(),text:$('fqT').value.trim(),price:pr,where:$('fqW').value.trim(),bought:false});commit();snap(`${eur(pr)} ajouté pour ${q.name}`);
+    $('fqT').value='';$('fqP').value='';$('fqW').value='';$('fqT').focus()};
+}
+function buySheet(pid,iid){
+  openSh(head('🎁 J’ai acheté un cadeau')+`<form id="fb"><label class="fl" for="fbN">Pour qui ?</label><input id="fbN" list="names" required autocomplete="off" placeholder="Prénom" value="${pid&&P(pid)?esc(P(pid).name):''}">
+    <label class="fl" for="fbI">C’était quelle idée ?</label><select id="fbI"></select>
+    <label class="fl" for="fbT">Cadeau (facultatif)</label><input id="fbT" autocomplete="off" placeholder="Nom du cadeau">
+    <div class="two"><div><label class="fl" for="fbW">Magasin</label><input id="fbW" list="shops" autocomplete="off" placeholder="facultatif"></div><div><label class="fl" for="fbP">Prix payé</label><input id="fbP" inputmode="decimal" placeholder="€" required></div></div>
+    <label class="chk"><input type="checkbox" id="fbR"> Déjà emballé 🎀</label>
+    <button class="btn w" style="margin-top:14px">✓ Valider l’achat</button></form>`,null,pid?'#fbP':'#fbN');
+  const fill=keep=>{const p=S.people.find(x=>x.name.toLowerCase()===$('fbN').value.trim().toLowerCase());const open_=p?p.ideas.filter(i=>!i.bought):[];
+    $('fbI').innerHTML=open_.map(i=>`<option value="${i.id}">${esc(i.text||'Idée à trouver')} (≈ ${eur(i.price)})</option>`).join('')+'<option value="">Autre cadeau (hors liste)</option>';
+    if(keep&&open_.some(i=>i.id===keep))$('fbI').value=keep;else $('fbI').selectedIndex=0;pre()};
+  const pre=()=>{const p=S.people.find(x=>x.name.toLowerCase()===$('fbN').value.trim().toLowerCase());const i=p&&p.ideas.find(x=>x.id===$('fbI').value);
+    $('fbT').placeholder=i&&i.text?i.text:'Nom du cadeau';$('fbP').placeholder=i?'≈ '+(+i.price||0)+' €':'€';if(i&&i.where&&!$('fbW').value)$('fbW').value=i.where};
+  fill(iid);$('fbN').oninput=()=>fill();$('fbI').onchange=pre;
+  $('fb').onsubmit=e=>{e.preventDefault();const n=$('fbN').value.trim();if(!n)return;
+    let pr=num($('fbP').value);const p0=S.people.find(x=>x.name.toLowerCase()===n.toLowerCase());const i0=p0&&p0.ideas.find(x=>x.id===$('fbI').value);
+    if(isNaN(pr)){if($('fbP').value.trim()===''&&i0)pr=+i0.price||0;else{$('fbP').focus();return}}
+    const p=findOrAdd(n);const idea=p.ideas.find(x=>x.id===$('fbI').value);if(idea)idea.bought=true;
+    p.bought.push({id:uid(),text:$('fbT').value.trim()||(idea?idea.text:''),price:pr,idea:idea?idea.id:null,where:$('fbW').value.trim(),wrapped:$('fbR').checked});
+    commit();snap(`🎁 ${eur(pr)} pour ${p.name}`);if(pid)personSheet(p.id);else closeSh()};
+}
+function settingsSheet(){
+  const onClaude=!!dbDoc||!!(window.claude&&window.claude.use);
+  openSh(head('⚙︎ Réglages')+`<form id="fs"><label class="fl" for="fsB">Budget total de Noël (facultatif)</label><div class="two"><input id="fsB" inputmode="decimal" placeholder="ex. 300" value="${S.budget||''}"><button class="btn g">Enregistrer</button></div></form>
+    ${onClaude?'<p class="meta" style="margin-top:16px">☁️ Ta liste est enregistrée dans ton compte Claude et se retrouve sur tous tes appareils.</p>':
+    `<h3 class="sect">🔄 Synchronisation</h3>${code?`<p class="meta" style="margin:0 0 8px">Synchronisé avec le code <b style="color:var(--ink)">${esc(code)}</b>. Tape ce code sur tes autres appareils.</p><div class="row"><button class="btn g" id="fsNow" type="button">Actualiser</button><button class="btn o" id="fsOut" type="button">Changer de code</button></div>`:
+    `<p class="meta" style="margin:0 0 8px">Choisis un code secret (6 caractères minimum) et tape le même sur ton téléphone, ta tablette ou ton ordi.</p><form id="fc" class="two"><input id="fcC" placeholder="ex. sapin-alban-2026" autocapitalize="off" autocomplete="off"><button class="btn g">Activer</button></form>`}`}
+    <h3 class="sect">💾 Sauvegarde</h3><div class="row"><button class="btn o" id="fsExp" type="button">Copier mes données</button><button class="btn o" id="fsImp" type="button">Importer</button></div>
+    <div id="fsBox"></div>
+    <h3 class="sect">Tout effacer</h3><button class="btn o" id="fsRst" type="button" style="color:var(--red)">Effacer toute la liste…</button><div id="fsRstBox"></div>`);
+  $('fs').onsubmit=e=>{e.preventDefault();const b=num($('fsB').value);S.budget=isNaN(b)?0:b;commit();snap('Budget enregistré')};
+  if($('fc'))$('fc').onsubmit=e=>{e.preventDefault();const c=$('fcC').value.trim();if(c.length<6){$('fcC').focus();$('saveState').textContent='Le code doit faire au moins 6 caractères';return}setCode(c);settingsSheet()};
+  if($('fsOut'))$('fsOut').onclick=()=>{code='';try{localStorage.removeItem(CK)}catch(e){}settingsSheet()};
+  if($('fsNow'))$('fsNow').onclick=()=>{pull();snap('Actualisé')};
+  $('fsExp').onclick=async()=>{const t=JSON.stringify({people:S.people,budget:S.budget});try{await navigator.clipboard.writeText(t);snap('Données copiées')}catch(e){$('fsBox').innerHTML='<textarea readonly style="margin-top:8px"></textarea>';$('fsBox').firstChild.value=t;$('fsBox').firstChild.select()}};
+  $('fsImp').onclick=()=>{$('fsBox').innerHTML='<textarea id="fsT" placeholder="Colle ici des données copiées" style="margin-top:8px"></textarea><button class="btn g w" id="fsGo" type="button" style="margin-top:8px">Remplacer ma liste</button>';
+    $('fsGo').onclick=()=>{try{const d=norm(JSON.parse($('fsT').value));snap('Liste importée');S=d;commit();closeSh()}catch(e){$('fsT').style.borderColor='var(--red)'}}};
+  $('fsRst').onclick=()=>{$('fsRstBox').innerHTML='<p class="meta">Toutes les personnes, idées et achats seront effacés.</p><button class="btn w" id="fsYes" type="button">Oui, tout effacer</button>';$('fsYes').onclick=()=>{snap('Liste effacée');S={people:[],budget:0};commit();closeSh()}};
+}
+$('btnSet').onclick=settingsSheet;$('fabIdea').onclick=()=>ideaSheet(sheet&&sheet.pid);$('fabBuy').onclick=()=>buySheet(sheet&&sheet.pid);
 
-function setTab(t){tab=t;for(const [k,b,pn] of [['ideas','tIdeas','pIdeas'],['buy','tBuy','pBuy'],['sum','tSum','pSum']]){$(b).setAttribute('aria-selected',t===k);$(pn).hidden=t!==k}}
-$('tIdeas').onclick=()=>setTab('ideas');$('tBuy').onclick=()=>setTab('buy');$('tSum').onclick=()=>setTab('sum');
-$('bPerson').onchange=()=>{$('bText').value='';fillIdeas()};
-$('bIdea').onchange=()=>{$('bText').value='';prefill()};
-
-$('fPerson').onsubmit=e=>{e.preventDefault();const n=$('iName').value.trim();if(!n)return;
-  const rawP=$('iPrice').value.trim();const pr=rawP?num(rawP):NaN;const idea=$('iIdea').value.trim();
-  if(rawP&&isNaN(pr)){$('iPrice').focus();return}
-  let p=S.people.find(x=>x.name.toLowerCase()===n.toLowerCase());
-  const isNew=!p;if(!p){p={id:uid(),name:n,ideas:[],bought:[]};S.people.push(p)}
-  if(!isNaN(pr)||idea)p.ideas.push({id:uid(),text:idea,price:isNaN(pr)?0:pr,bought:false});
-  $('iIdea').value='';$('iPrice').value='';commit();
-  snapshot(!isNaN(pr)?`${eur(pr)} ajouté pour ${p.name}`:(isNew?`${p.name} ajouté·e`:`Idée ajoutée pour ${p.name}`));
-  $('iIdea').focus()};
-$('fBuy').onsubmit=e=>{e.preventDefault();const p=S.people.find(x=>x.id===$('bPerson').value);if(!p)return;const pr=num($('bPrice').value);const t=$('bText').value.trim();if(isNaN(pr)){$('bPrice').focus();return}
-  const ideaId=$('bIdea').value;const idea=p.ideas.find(i=>i.id===ideaId);if(idea)idea.bought=true;
-  p.bought.push({id:uid(),text:t||(idea?idea.text:''),price:pr,idea:idea?idea.id:null});$('bText').value='';$('bPrice').value='';commit();snapshot(`Ajouté pour ${p.name}`)};
-
-$('ideasList').addEventListener('submit',e=>{const f=e.target;if(f.dataset.act!=='addIdea')return;e.preventDefault();const p=S.people.find(x=>x.id===f.closest('[data-p]').dataset.p);const pr=num(f.p.value);if(isNaN(pr)){f.p.focus();return}
-  p.ideas.push({id:uid(),text:f.t.value.trim(),price:pr,bought:false});commit();snapshot(`${eur(pr)} ajouté pour ${p.name}`);const nf=document.querySelector(`[data-p="${p.id}"] input[name=t]`);nf&&nf.focus()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='FORM')return;const card=b.closest('[data-p]');if(!card)return;const p=S.people.find(x=>x.id===card.dataset.p);if(!p)return;const a=b.dataset.act;
-  if(a==='delIdea'){snapshot('Idée supprimée');p.ideas=p.ideas.filter(i=>i.id!==b.dataset.i);p.bought.forEach(x=>{if(x.idea===b.dataset.i)x.idea=null});commit()}
-  else if(a==='delBuy'){snapshot('Achat retiré');const x=p.bought.find(y=>y.id===b.dataset.i);if(x&&x.idea){const i=p.ideas.find(y=>y.id===x.idea);if(i)i.bought=false}p.bought=p.bought.filter(y=>y.id!==b.dataset.i);commit()}
-  else if(a==='delPerson'){snapshot(`${p.name} supprimé·e`);S.people=S.people.filter(x=>x!==p);commit()}
-  else if(a==='rename'){const v=card.querySelector('input[name=rn]').value.trim();if(v){p.name=v;commit()}}
+/* ---------- clics délégués ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-open],[data-buy],[data-buyfor],[data-wrap],[data-delidea],[data-delbuy],[data-edit],[data-act],[data-idea],[data-go],[data-grp],[data-smode],[data-rfil]');if(!t)return;const d=t.dataset;
+  if(d.open)personSheet(d.open);
+  else if(d.buy){const [p,i]=d.buy.split('|');buySheet(p,i)}
+  else if(d.buyfor)buySheet(d.buyfor);
+  else if(d.wrap){const [pi,bi]=d.wrap.split('|');const b=P(pi)&&P(pi).bought.find(x=>x.id===bi);if(b){b.wrapped=!b.wrapped;commit()}}
+  else if(d.delidea&&sheet){const p=P(sheet.pid);snap('Idée supprimée');p.ideas=p.ideas.filter(i=>i.id!==d.delidea);p.bought.forEach(b=>{if(b.idea===d.delidea)b.idea=null});commit()}
+  else if(d.delbuy&&sheet){const p=P(sheet.pid);snap('Achat retiré');const b=p.bought.find(x=>x.id===d.delbuy);if(b&&b.idea){const i=p.ideas.find(x=>x.id===b.idea);if(i)i.bought=false}p.bought=p.bought.filter(x=>x.id!==d.delbuy);commit()}
+  else if(d.edit)personForm(P(d.edit));
+  else if(d.act==='addPerson')personForm(null);
+  else if(d.idea)ideaSheet(d.idea);
+  else if(d.go)go(d.go);
+  else if(d.grp){pGroup=d.grp;renderPeople()}
+  else if(d.smode){sMode=d.smode;renderShop()}
+  else if(d.rfil){rFil=d.rfil;renderRecap()}
 });
+$('copyList').onclick=async()=>{const lines=['🎄 Mes cadeaux de Noël',''];for(const p of S.people){const s=stats(p);lines.push(`${p.name} — ${eur(s.spent)} dépensé, reste ${eur(s.left)}`);p.bought.forEach(b=>lines.push(`  ✓ ${b.text||'Cadeau'} : ${eur(b.price)}`));p.ideas.filter(i=>!i.bought).forEach(i=>lines.push(`  ☐ ${i.text||'Idée à trouver'} : ≈ ${eur(i.price)}`));lines.push('')}
+  const t=totals();lines.push(`Total : ${eur(t.spent)} dépensé · reste ${eur(t.left)}`);const txt=lines.join('\n');
+  try{await navigator.clipboard.writeText(txt);snap('Liste copiée')}catch(e){openSh(head('Ta liste')+'<textarea id="ct" style="min-height:50vh"></textarea>');$('ct').value=txt;$('ct').select()}};
 
-const SB='https://kslydahjhgufnwzubcqo.supabase.co/rest/v1/rpc/',SK='sb_publishable_i-NC1a_08yIs_YYay-xWHw_tdPVcY4p',CK='noel-cadeaux-code';
+/* ---------- synchronisation (version GitHub) ---------- */
+const SB='https://kslydahjhgufnwzubcqo.supabase.co/rest/v1/rpc/',SK='sb_publishable_i-NC1a_08yIs_YYay-xWHw_tdPVcY4p';
 const onClaude=!!(window.claude&&window.claude.use);
-let code='';let dirty=false;let lastAt='';
-try{code=localStorage.getItem(CK)||''}catch(e){}
 async function rpc(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SK,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(await r.text());return r.json()}
-async function push(){if(!code)return;try{lastAt=await rpc('cadeaux_save',{p_code:code,p_data:{people:S.people}});dirty=false;$('saveState').textContent='Synchronisé ✓ '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}catch(e){$('saveState').textContent='Hors ligne : enregistré sur cet appareil, nouvel essai bientôt';setTimeout(push,15000)}}
+async function push(){if(!code)return;try{lastAt=await rpc('cadeaux_save',{p_code:code,p_data:{people:S.people,budget:S.budget}});dirty=false;$('saveState').textContent='☁️ Synchronisé à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}catch(e){$('saveState').textContent='Hors ligne : enregistré sur cet appareil, nouvel essai bientôt';setTimeout(push,15000)}}
 async function pull(first){if(!code||dirty)return;try{const r=await rpc('cadeaux_get',{p_code:code});
-  if(r&&r.data&&Array.isArray(r.data.people)){if(r.updated_at!==lastAt){lastAt=r.updated_at;S={people:r.data.people};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}$('saveState').textContent='Synchronisé ✓'}
-  else if(first){await push()}}catch(e){$('saveState').textContent='Hors ligne : enregistré sur cet appareil'}}
-function syncUI(){$('sync').hidden=onClaude;$('syncOff').hidden=!!code;$('syncOn').hidden=!code;$('syncShow').textContent=code}
-$('sync').onsubmit=async e=>{e.preventDefault();const c=$('syncCode').value.trim();if(c.length<6){$('syncCode').focus();$('saveState').textContent='Le code doit faire au moins 6 caractères';return}
-  code=c;try{localStorage.setItem(CK,c)}catch(e){}syncUI();lastAt='';
-  try{const r=await rpc('cadeaux_get',{p_code:code});
-    if(r&&r.data&&Array.isArray(r.data.people)&&r.data.people.length){lastAt=r.updated_at;S={people:r.data.people};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();$('saveState').textContent='Liste récupérée ✓'}
-    else await push()}catch(e){$('saveState').textContent='Impossible de joindre le serveur, réessaie'}};
-$('syncOut').onclick=()=>{code='';try{localStorage.removeItem(CK)}catch(e){}syncUI();$('syncCode').value='';$('syncCode').focus()};
-$('syncNow').onclick=()=>pull();
+  if(r&&r.data&&Array.isArray(r.data.people)){if(r.updated_at!==lastAt){lastAt=r.updated_at;S=norm(r.data);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}$('saveState').textContent='☁️ Synchronisé'}
+  else if(first)await push()}catch(e){$('saveState').textContent='Hors ligne : enregistré sur cet appareil'}}
+async function setCode(c){code=c;try{localStorage.setItem(CK,c)}catch(e){}lastAt='';
+  try{const r=await rpc('cadeaux_get',{p_code:code});if(r&&r.data&&Array.isArray(r.data.people)&&r.data.people.length){lastAt=r.updated_at;S=norm(r.data);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();snap('Liste récupérée ✓')}else await push()}catch(e){$('saveState').textContent='Impossible de joindre le serveur, réessaie'}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
-setInterval(()=>{if(document.visibilityState==='visible')pull()},20000);
-syncUI();
-render();
-if(!onClaude){if(code)pull(true);else $('saveState').textContent='Active la synchronisation ci-dessus pour retrouver ta liste partout'}
+setInterval(()=>{if(document.visibilityState==='visible'&&!sheet)pull()},20000);
 
-(async()=>{
-  try{
-    if(!window.claude||!claude.use)return;
-    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
-    if(!db||!user){$('saveState').textContent='Enregistré sur cet appareil';return}
-    const id=await user.id();if(!id)return;
-    dbDoc=db.doc('data/users/'+id+'/noel');
-    const snap=await dbDoc.get();
-    const d=snap&&(typeof snap.data==='function'?snap.data():snap);
-    if(d&&Array.isArray(d.people)&&d.people.length){S={people:d.people};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();$('saveState').textContent='Liste chargée depuis ton compte ✓'}
-    else if(S.people.length){commit()}
-    else $('saveState').textContent='Ta liste sera enregistrée dans ton compte';
-  }catch(e){$('saveState').textContent='Enregistré sur cet appareil'}
-})();
+render();
+if(!onClaude){if(code)pull(true);else $('saveState').innerHTML='Astuce : active la <u style="cursor:pointer" id="hintSync">synchronisation</u> pour retrouver ta liste partout';const h=$('hintSync');h&&(h.onclick=settingsSheet)}
+
+/* ---------- enregistrement compte Claude ---------- */
+(async()=>{try{
+  if(!onClaude)return;const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+  if(!db||!user){$('saveState').textContent='Enregistré sur cet appareil';return}
+  const id=await user.id();if(!id)return;dbDoc=db.doc('data/users/'+id+'/noel');
+  const sn=await dbDoc.get();const d=sn&&(typeof sn.data==='function'?sn.data():sn);
+  if(d&&Array.isArray(d.people)&&d.people.length){S=norm(d);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();$('saveState').textContent='☁️ Liste chargée depuis ton compte'}
+  else if(S.people.length)commit();else $('saveState').textContent='☁️ Ta liste sera enregistrée dans ton compte';
+}catch(e){$('saveState').textContent='Enregistré sur cet appareil'}})();
 }
 </script>
 </body>
