@@ -93,7 +93,7 @@ textarea{min-height:80px;resize:vertical}
 .x:hover{background:var(--soft);color:var(--ink)}
 .av{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;font:800 18px Fraunces,serif;flex:none}
 .pbar{height:8px;border-radius:8px;background:var(--soft);overflow:hidden;display:flex}
-.pbar b{background:var(--pine2);transition:width .5s}.pbar u{background:var(--gold)}
+.pbar b{background:var(--pine2);transition:width .5s}.pbar u{background:var(--gold)}.pbar i{background:light-dark(#8fd0ae,#3f9c72);transition:width .5s}
 .st{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
 .st.ok{background:var(--soft);color:var(--pine2)}.st.go{background:var(--gold2);color:light-dark(#7a5200,#f2c860)}.st.no{background:var(--red2);color:var(--red)}
 .search{position:relative;margin-bottom:10px}.search input{padding-left:40px}.search::before{content:"⌕";position:absolute;left:14px;top:10px;font-size:20px;color:var(--mute)}
@@ -173,7 +173,7 @@ table.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 <section class="view" id="v-recap" hidden>
   <div class="card"><h2 id="rHead" style="margin:0;font-size:24px;line-height:1.2"></h2><p class="meta" id="rSub" style="margin:6px 0 0"></p></div>
   <div class="card"><h2 class="serif" style="margin:0 0 4px;font-size:19px">Avancement par personne</h2>
-    <div class="legend"><span><i style="background:var(--pine2)"></i>Dépensé</span><span><i style="background:var(--gold)"></i>Reste à acheter</span></div><div id="rBars"></div></div>
+    <div class="legend"><span><i style="background:var(--pine2)"></i>Acheté et emballé</span><span><i style="background:light-dark(#8fd0ae,#3f9c72)"></i>Acheté, à emballer</span><span><i style="background:var(--soft);border:1px solid var(--line)"></i>Reste à faire</span></div><p class="meta" style="margin:0 0 6px">La barre se remplit comme le pourcentage : un cadeau acheté compte pour moitié, il est complet une fois emballé.</p><div id="rBars"></div></div>
   <h2 class="sect">Tableau récap</h2>
   <div class="card" style="padding:4px 0 0;overflow:hidden"><div class="scroll"><table class="sum">
     <thead><tr><th>Personne</th><th class="hb">Budget</th><th>Estimé</th><th>Dépensé</th><th>Reste</th><th>Fait</th></tr></thead>
@@ -228,11 +228,14 @@ function stats(p){const est=p.ideas.reduce((a,i)=>a+(+i.price||0),0),left=p.idea
   /* chaque cadeau : acheté = 50 %, acheté + emballé = 100 % (pondéré par le prix) */
   const it=[...p.ideas.map(i=>{const b=i.bought&&p.bought.find(x=>x.idea===i.id);return{w:+i.price||0,f:!i.bought?0:(b&&b.wrapped?1:.5)}}),
     ...p.bought.filter(b=>!b.idea||!p.ideas.some(i=>i.id===b.idea)).map(b=>({w:+b.price||0,f:b.wrapped?1:.5}))];
-  let W=it.reduce((a,x)=>a+x.w,0),D=it.reduce((a,x)=>a+x.w*x.f,0);if(!W&&it.length){W=it.length;D=it.reduce((a,x)=>a+x.f,0)}
+  if(it.length&&!it.some(x=>x.w))it.forEach(x=>x.w=1);
+  const W=it.reduce((a,x)=>a+x.w,0),D=it.reduce((a,x)=>a+x.w*x.f,0),wW=it.filter(x=>x.f===1).reduce((a,x)=>a+x.w,0),bW=it.filter(x=>x.f===.5).reduce((a,x)=>a+x.w,0);
   const nWrap=p.bought.filter(b=>b.wrapped).length;
-  return{est,left,spent,W,D,pct:W>0?1-D/W:0,n:p.ideas.length,nLeft,nGot:p.bought.length,nWrap,bought:it.length>0&&nLeft===0,done:it.length>0&&nLeft===0&&nWrap===p.bought.length}}
+  return{est,left,spent,W,D,wW,bW,pct:W>0?1-D/W:0,n:p.ideas.length,nLeft,nGot:p.bought.length,nWrap,bought:it.length>0&&nLeft===0,done:it.length>0&&nLeft===0&&nWrap===p.bought.length}}
 function totals(){let est=0,left=0,spent=0,n=0,nGot=0,nWrap=0,bud=0,W=0,D=0;for(const p of S.people){const s=stats(p);W+=s.W;D+=s.D;est+=s.est;left+=s.left;spent+=s.spent;n+=s.nLeft;nGot+=s.nGot;nWrap+=s.nWrap;bud+=p.budget}
   return{est,left,spent,nLeft:n,nGot,nWrap,bud:S.budget||(S.people.length&&S.people.every(p=>p.budget)?bud:0),pct:W>0?1-D/W:0}}
+const bar=(s,st='')=>`<div class="pbar"${st}><b style="width:${s.W?s.wW/s.W*100:0}%"></b><i style="width:${s.W?s.bW/2/s.W*100:0}%"></i></div>`;
+const fait=s=>s.W?Math.round((1-s.pct)*100):0;
 function status(p,s){return s.done?'<span class="st ok">Terminé ✓</span>':s.bought?'<span class="st go">À emballer 🎀</span>':!s.n&&!s.nGot?'<span class="st no">À trouver</span>':'<span class="st go">En cours</span>'}
 
 /* ---------- sauvegarde ---------- */
@@ -261,8 +264,8 @@ function renderTop(){const t=totals(),d=daysToXmas();
 /* ---------- cartes personnes ---------- */
 function pCard(p){const s=stats(p),tot=s.spent+s.left||1;const lim=p.budget?` · budget ${eur(p.budget)}`:'';
   return `<button class="card pc" data-open="${p.id}"><div class="top"><div class="av" style="background:${col(p)}">${esc(ini(p.name))}</div><div style="flex:1"><h3>${esc(p.name)}</h3><div class="meta">${esc(p.group)}${lim}</div></div>${status(p,s)}</div>
-  <div class="pbar"><b style="width:${s.spent/tot*100}%"></b><u style="width:${s.left/tot*100}%"></u></div>
-  <div class="row2"><span>${s.nGot} acheté${s.nGot>1?'s':''} · ${s.nLeft} à trouver</span><span class="num">${eur(s.spent)} / ${eur(s.spent+s.left)}</span></div></button>`}
+  ${bar(s)}
+  <div class="row2"><span>${s.nGot} acheté${s.nGot>1?'s':''} · ${s.nLeft} à trouver</span><span class="num"><b style="color:var(--ink)">${fait(s)} %</b> · ${eur(s.spent)}</span></div></button>`}
 function itemIdea(p,i,showWho){return `<li><span class="t ed" data-ei="${p.id}|${i.id}" role="button" tabindex="0"><span>${i.text?esc(i.text):'<em>Idée à trouver</em>'}</span>${showWho?`<small><span class="who"><span class="dot" style="background:${col(p)}"></span>${esc(p.name)}</span>${i.where?' · '+esc(i.where):''}</small>`:i.where?`<small>📍 ${esc(i.where)}</small>`:''}</span><span class="p">≈ ${eur(i.price)}</span><button class="mini r" data-buy="${p.id}|${i.id}">Acheté</button></li>`}
 
 function renderHome(){
@@ -305,7 +308,7 @@ function renderRecap(){
   $('rHead').textContent=!S.people.length?'Ton bilan apparaîtra ici':t.nGot&&!t.nLeft&&t.nWrap===t.nGot?'Tout est acheté et emballé, bravo ! 🎉':!t.nLeft&&t.nGot?`Tout est acheté · ${t.nGot-t.nWrap} cadeau${t.nGot-t.nWrap>1?'x':''} à emballer`:`${Math.round((1-t.pct)*100)} % fait · encore ${eur(t.left)} à acheter`;
   $('rSub').textContent=S.people.length?`${done} personne${done>1?'s':''} terminée${done>1?'s':''} sur ${S.people.length} · ${eur(t.spent)} dépensé${t.bud?` · budget ${eur(t.bud)} (${t.spent+t.left>t.bud?'dépassé de '+eur(t.spent+t.left-t.bud):'reste '+eur(t.bud-t.spent-t.left)})`:''}`:'';
   const max=Math.max(1,...ppl.map(x=>x.s.spent+x.s.left));
-  $('rBars').innerHTML=ppl.length?ppl.slice().sort((a,b)=>b.s.left-a.s.left).map(({p,s})=>`<div class="brow"><span class="n">${esc(p.name)}</span><div class="pbar"><b style="width:${s.spent/max*100}%"></b><u style="width:${s.left/max*100}%"></u></div><span class="v num">${eur(s.spent)} / ${eur(s.spent+s.left)}</span></div>`).join(''):'<p class="empty">Aucune donnée</p>';
+  $('rBars').innerHTML=ppl.length?ppl.slice().sort((a,b)=>fait(a.s)-fait(b.s)||b.s.left-a.s.left).map(({p,s})=>`<div class="brow"><span class="n">${esc(p.name)}</span>${bar(s)}<span class="v num"><b style="color:var(--ink)">${s.done?'✓ 100 %':s.W?fait(s)+' %':'–'}</b>${s.left?' · reste '+eur(s.left):''}</span></div>`).join(''):'<p class="empty">Aucune donnée</p>';
   const pc=s=>s.done?'✓':s.W?Math.round((1-s.pct)*100)+' %':'–';
   $('rBody').innerHTML=ppl.length?ppl.map(({p,s})=>`<tr><td><span class="who" style="color:var(--ink)"><span class="dot" style="background:${col(p)}"></span>${esc(p.name)}</span></td><td class="hb">${p.budget?eur(p.budget):'–'}</td><td>${eur(s.est)}</td><td class="${p.budget&&s.spent+s.left>p.budget?'over':''}">${eur(s.spent)}</td><td>${eur(s.left)}</td><td>${pc(s)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Aucune personne</td></tr>';
   $('rFoot').innerHTML=ppl.length?`<tr><td>Total</td><td class="hb">${t.bud?eur(t.bud):'–'}</td><td>${eur(t.est)}</td><td>${eur(t.spent)}</td><td>${eur(t.left)}</td><td>${S.people.some(p=>stats(p).W)?Math.round((1-t.pct)*100)+' %':'–'}</td></tr>`:'';
@@ -347,7 +350,7 @@ function personSheet(id){
     const bud=p.budget?`<p class="meta" style="margin:6px 0 0">Budget ${eur(p.budget)} · ${s.spent+s.left>p.budget?`<b style="color:var(--red)">dépassé de ${eur(s.spent+s.left-p.budget)}</b>`:`reste ${eur(p.budget-s.spent-s.left)}`}</p>`:'';
     $('shp').innerHTML='<div class="grab"></div>'+head(esc(p.name),`<div class="av" style="background:${col(p)}">${esc(ini(p.name))}</div>`)+
     `<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><span class="meta">${esc(p.group)}</span>${status(p,s)}</div>
-      <div class="pbar" style="margin:10px 0 6px"><b style="width:${s.spent/tot*100}%"></b><u style="width:${s.left/tot*100}%"></u></div>
+      ${bar(s,' style="margin:10px 0 6px"')}<div class="meta" style="margin-bottom:4px"><b style="color:var(--ink)">${fait(s)} % fait</b></div>
       <div class="meta">Estimé ${eur(s.est)} · Dépensé <b style="color:var(--ink)">${eur(s.spent)}</b> · Reste ${eur(s.left)}</div>${bud}</div>
     <h3 class="sect" style="margin-top:6px">💡 Idées</h3>
     <ul class="items">${p.ideas.length?p.ideas.map(i=>`<li class="${i.bought?'got':''}"><span class="t ed" data-ei="${p.id}|${i.id}" role="button" tabindex="0"><span>${i.text?esc(i.text):'<em>Idée à trouver</em>'}</span>${i.where?`<small>📍 ${esc(i.where)}</small>`:''}</span><span class="p">≈ ${eur(i.price)}</span>${i.bought?(()=>{const b=p.bought.find(x=>x.idea===i.id);return b?`<button class="wrapb" data-wrap="${p.id}|${b.id}" aria-pressed="${!!b.wrapped}"><span class="bx">${b.wrapped?'✓':''}</span>Emballé</button>`:'<span class="st ok">Acheté</span>'})():`<button class="mini r" data-buy="${p.id}|${i.id}">Acheté</button>`}<button class="x" data-ei="${p.id}|${i.id}" aria-label="Modifier l'idée">✎</button></li>`).join(''):'<li><span class="t meta">Pas encore d’idée</span></li>'}</ul>
